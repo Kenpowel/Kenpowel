@@ -12,6 +12,10 @@ import type { Ports, SocialAdapter } from "../core/providers/ports.js";
 import type { Store } from "../core/store.js";
 import type { ConnectedAccount } from "../core/types.js";
 import { InstagramAdapter } from "./adapters/instagram.js";
+import { LinkedInAdapter } from "./adapters/linkedin.js";
+import { PinterestAdapter } from "./adapters/pinterest.js";
+import { TikTokAdapter } from "./adapters/tiktok.js";
+import { XAdapter } from "./adapters/x.js";
 import { YouTubeAdapter } from "./adapters/youtube.js";
 import { config } from "./config.js";
 import { decryptSecret } from "./crypto.js";
@@ -40,7 +44,12 @@ export async function serverPorts(store: Store): Promise<Ports> {
   };
   const fixture = new FixtureSocialAdapter(store);
   const ig = new InstagramAdapter(token, (p) => (p.startsWith("http") ? p : `${config.publicUrl}${p}`));
-  const yt = new YouTubeAdapter(token, (url) => readFileSync(join(config.mediaDir, "..", url.replace(/^\//, ""))));
+  const readMedia = (url: string) => readFileSync(join(config.mediaDir, "..", url.replace(/^\//, "")));
+  const yt = new YouTubeAdapter(token, readMedia);
+  const live: Partial<Record<ConnectedAccount["platform"], SocialAdapter>> = {
+    instagram: ig, youtube: yt, tiktok: new TikTokAdapter(token, readMedia), x: new XAdapter(token, readMedia),
+    linkedin: new LinkedInAdapter(token, readMedia), pinterest: new PinterestAdapter(token, readMedia),
+  };
   const unsupported = new UnsupportedAdapter();
   return {
     llm: config.useAnthropic ? new AnthropicLLM(config.anthropicModel) : new FixtureLLM(),
@@ -48,7 +57,7 @@ export async function serverPorts(store: Store): Promise<Ports> {
     renderer,
     storage,
     sourceFeed: new FixtureSourceFeed(),
-    social: (a) => (a.mode === "fixture" ? fixture : a.platform === "instagram" ? ig : a.platform === "youtube" ? yt : unsupported),
+    social: (a) => (a.mode === "fixture" ? fixture : live[a.platform] ?? unsupported),
     calendar: new FixtureCalendar(store),
     billing: new FixtureBilling(),
     crm: new FixtureCrm(),

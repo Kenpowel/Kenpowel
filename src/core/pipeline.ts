@@ -11,6 +11,7 @@ import type {
   Approval, Brand, Campaign, CampaignState, ChannelCopy, Check, ConnectedAccount, ContentVersion, MediaAsset, Publication, ScriptScene,
 } from "./types.js";
 import { isoNow, sha256Hex, stableStringify, uid } from "./util.js";
+import { RULES, formatPost } from "./formatting.js";
 
 // ------------------------------------------------------------------ helpers
 export function campaignLink(brand: Brand, campaign: Campaign, account: Pick<ConnectedAccount, "platform" | "id">, content?: string): string {
@@ -240,7 +241,7 @@ export async function handleContent({ deps, repo, job }: JobContext): Promise<Jo
       const content = repo.insert("content_versions", {
         campaignId: campaign.id, briefId: brief.id, version, schemaVersion: "content.v1", hooks, selectedHookId: hooks[valid.selectedHook].id,
         script: valid.script.map((s) => ({ id: uid("scn"), ...s })), channelCopy, sources, disclosures,
-        checks: runChecks(brand, valid.claims, channelCopy.flatMap((c) => [c.caption.en, c.caption.ar ?? ""]), disclosures),
+        checks: [...runChecks(brand, valid.claims, channelCopy.flatMap((c) => [c.caption.en, c.caption.ar ?? ""]), disclosures), ...formatChecks({ channelCopy, disclosures }, campaign)],
         editedBy: null, supersededBy: null, model: usage.model,
       });
       if (prev) repo.update("content_versions", prev.id, { supersededBy: content.id });
@@ -388,7 +389,7 @@ export function editContent(deps: Deps, ctx: Ctx, contentVersionId: string, edit
     });
     const script = edit.script ?? cur.script;
     const textChanged = JSON.stringify(channelCopy) !== JSON.stringify(cur.channelCopy);
-    let checks = textChanged ? runChecks(brand, cur.checks.filter((c) => c.kind === "claim").map((c) => c.message.replace(/^.*"(.*)"$/, "$1")), channelCopy.flatMap((c) => [c.caption.en, c.caption.ar ?? ""]), cur.disclosures) : cur.checks;
+    let checks = textChanged ? [...runChecks(brand, cur.checks.filter((c) => c.kind === "claim").map((c) => c.message.replace(/^.*"(.*)"$/, "$1")), channelCopy.flatMap((c) => [c.caption.en, c.caption.ar ?? ""]), cur.disclosures), ...formatChecks({ channelCopy, disclosures: cur.disclosures }, campaign)] : cur.checks;
     if (edit.resolveCheckIds?.length) checks = checks.map((c) => (edit.resolveCheckIds!.includes(c.id) ? { ...c, resolved: true, message: `${c.message} (resolved by ${ctx.userName})` } : c));
     const next = repo.insert("content_versions", {
       ...cur, id: uid("cont"), version: cur.version + 1, hooks, selectedHookId: edit.selectedHookId ?? cur.selectedHookId, script, channelCopy, checks, editedBy: ctx.userName, supersededBy: null,
@@ -457,10 +458,16 @@ export function recomputeCampaignState(repo: Repo, campaignId: string) {
 
 function captionFor(content: ContentVersion, accountId: string, campaign: Campaign) {
   const cc = content.channelCopy.find((c) => c.accountId === accountId)!;
-  const parts = [cc.caption.en];
-  if (cc.caption.ar && campaign.languages.includes("ar")) parts.push(cc.caption.ar);
-  parts.push(cc.link, cc.hashtags.join(" "), ...content.disclosures);
-  return { caption: parts.filter(Boolean).join("\n\n"), title: cc.title ?? null };
+  const f = formatPost(cc.platform, cc, campaign, content.disclosures);
+  return { caption: f.text, title: f.title, link: f.link };
+}
+
+/** One format check per destination: the exact text each platform will receive must fit its limits. */
+export function formatChecks(content: Pick<ContentVersion, "channelCopy" | "disclosures">, campaign: Campaign): Check[] {
+  return content.channelCopy.map((cc) => {
+    const f = formatPost(cc.platform, cc, campaign, content.disclosures);
+    return { id: uid("chk"), kind: "format" as const, status: f.issues.length ? ("fail" as const) : ("pass" as const), message: f.issues.length ? f.issues.join("; ") : `${cc.platform}: ${f.length}/${RULES[cc.platform].maxText} characters as published`, resolved: !f.issues.length };
+  });
 }
 
 export async function handlePublish({ deps, repo, job }: JobContext): Promise<JobOutcome> {
@@ -488,14 +495,14 @@ export async function handlePublish({ deps, repo, job }: JobContext): Promise<Jo
   repo.update("publications", pub.id, { status: "publishing", attempts: pub.attempts + (job.attempts > 1 ? 0 : 0) });
   recomputeCampaignState(repo, campaign.id);
   const media = repo.find("media_assets", {}).filter((m) => approval.mediaAssetIds.includes(m.id));
-  const { caption, title } = captionFor(content, account.id, campaign);
+  const { caption, title, link } = captionFor(content, account.id, campaign);
   try {
     let res: { externalPostId: string; url: string; publishedAt: string };
     if (account.mode === "dry_run") {
       res = { externalPostId: `dry_${sha256Hex(pub.idempotencyKey).slice(0, 12)}`, url: `about:dry-run/${account.platform}/${pub.id}`, publishedAt: isoNow() };
     } else {
       res = await deps.ports.social(account).publish({
-        account, publication: pub, content, caption, title,
+        account, publication: pub, content, caption, title, link,
         videoUrl: media.find((m) => m.kind === "video")?.url ?? null, thumbnailUrl: media.find((m) => m.kind === "thumbnail")?.url ?? null, idempotencyKey: pub.idempotencyKey,
       });
     }

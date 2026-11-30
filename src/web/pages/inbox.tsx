@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../api.js";
 import type { CrmData, InboxData, IntegrationsData } from "../types.js";
-import { DemoTag, Empty, ErrorNote, Icon, Loading, Modal, Pager, Status, ago, fmtMoney, fmtTime, useAction, useApi } from "../ui.js";
+import { DemoTag, Empty, ErrorNote, Icon, Loading, Modal, Pager, Status, ago, fmtMoney, fmtTime, useAction, useApi, PlatformOptions } from "../ui.js";
 
 export function InboxPage() {
   const [f, setF] = useState<Record<string, string | undefined>>({ page: "1" });
@@ -22,7 +22,7 @@ export function InboxPage() {
             <option value="">All conversations</option><option value="awaiting_reply_approval">Reply awaiting approval</option><option value="escalated">Escalated to a person</option><option value="replied">Replied</option><option value="suppressed">Opted out</option><option value="closed">Closed</option>
           </select>
           <select className="input" aria-label="Platform" value={f.platform ?? ""} onChange={(e) => set("platform", e.target.value)}>
-            <option value="">All platforms</option><option value="instagram">Instagram</option><option value="youtube">YouTube</option>
+            <option value="">All platforms</option><PlatformOptions />
           </select>
         </div>
       </section>

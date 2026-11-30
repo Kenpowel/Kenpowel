@@ -25,7 +25,7 @@ npm run dev          # builds, migrates, seeds, then starts web + worker + sched
 Other commands:
 
 ```bash
-npm test             # 37 acceptance + server tests (memory store, SQLite, HTTP, signed webhooks)
+npm test             # 50 acceptance, platform and server tests (memory store, SQLite, HTTP, signed webhooks)
 npm run typecheck
 npm run e2e          # headless browser run against a running server: demo, replay, every page, phone widths
 npm run build:static # single-file browser demo (dist/static/pulse7.html), the engine runs in-page
@@ -34,7 +34,7 @@ docker compose up    # same three processes in containers (copy .env.example to 
 
 ## What the demo proves
 
-Run Demo creates real records and runs every worker stage: research → script → rendered MP4 → approval → simulated publishing to Instagram and YouTube → a signed inbound webhook with a "DEMO" comment, an Arabic price question, a complaint and an opt-out → replies with the UTM campaign link → two deduplicated leads → meetings booked once → metrics with missing data flagged → an experiment queued for Research. **Replay side effects** re-runs publishing, re-delivers the same webhook and re-books the same meeting, and shows that none of them created a duplicate. **Chaos mode** makes Instagram time out once (reconciled, one post) and YouTube return 429 once (retried after Retry-After).
+Run Demo creates real records and runs every worker stage: research → script → rendered MP4 → approval → simulated publishing to Instagram, YouTube, TikTok, X, LinkedIn and Pinterest → a signed inbound webhook with a "DEMO" comment, an Arabic price question, a complaint and an opt-out → replies with the UTM campaign link → two deduplicated leads → meetings booked once → metrics with missing data flagged → an experiment queued for Research. **Replay side effects** re-runs publishing, re-delivers the same webhook and re-books the same meeting, and shows that none of them created a duplicate. **Chaos mode** makes Instagram time out once (reconciled, one post) and YouTube return 429 once (retried after Retry-After).
 
 All demo activity is labeled and runs only on fixture accounts.
 
@@ -58,6 +58,10 @@ tests/         acceptance tests from the scope
 - **Money** is stored in minor units with currency and never summed across currencies. Engagement, qualified leads, meetings, pipeline and collected revenue are reported separately.
 - **Time**: stored in UTC, shown in Asia/Dubai.
 
+### Platform formatting
+
+Each destination gets text built for its rules (`src/core/formatting.ts`): X 280 characters with links counted as 23 and no bilingual body, Pinterest 100-character title and 500-character description with the link as a separate field, LinkedIn 3,000 characters and five hashtags, TikTok 2,200. A format check per destination runs at content time and blocks approval if any post would not fit.
+
 ### Integration ports
 
 Language model (Claude via `@anthropic-ai/sdk`, structured outputs, server-side refusal fallback; fixture when no key), text-to-speech, renderer (FFmpeg local or remote service), object storage (local filesystem; swap for S3), research source feed, social adapters, calendar, billing, CRM. Each is an interface in `src/core/providers/ports.ts`.
@@ -79,7 +83,12 @@ The scope suggested PostgreSQL + Redis "if needed". This build uses SQLite (WAL)
 | Claude adapter | Implemented, typechecks against SDK 1.14; **not exercised** (no API key in this environment). Set `ANTHROPIC_API_KEY` to enable. |
 | Instagram: Reels publish, comment/private replies, DMs in window, insights, webhooks with `X-Hub-Signature-256` | Implemented, **not verified live**: needs a professional account, Meta app with app review, OAuth tokens and a public HTTPS media URL |
 | YouTube: resumable Shorts upload, comment replies, statistics, retention | Implemented, **not verified live**: needs Google OAuth and a YouTube API audit (unaudited uploads stay private) |
-| Facebook, TikTok, LinkedIn, X, Pinterest, Telegram, WhatsApp | Planned: in the capability matrix, actions hidden, manual handoff |
+| TikTok: Content Posting API (creator info, FILE_UPLOAD, status polling), video stats | Implemented, **not verified live**: needs a TikTok developer app with `video.publish`; unaudited apps post privately (SELF_ONLY). No comment API for standard apps, so comments go to a person |
+| X (Twitter): chunked video upload, posts, replies, inbound DMs, public metrics | Implemented, **not verified live**: needs an X API plan with write access and OAuth 2.0 user tokens; mention webhooks need an eligible tier (otherwise poll) |
+| LinkedIn: Videos API upload, Posts API as the organization, comment replies, share statistics | Implemented, **not verified live**: needs Community Management API approval and the Page's organization URN (`config.organizationUrn`) |
+| Pinterest: video media upload, Pin with UTM link, Pin analytics | Implemented, **not verified live**: needs a business account, API v5 Standard access and a board (`config.boardId`). No comment API, so engagement is a manual handoff |
+| Adapter request flows (all four new platforms) | **Tested against mocked provider responses** in `tests/platforms.test.ts` (endpoint order, payloads, 429/401/timeout handling), not against the real APIs |
+| Facebook, Telegram, WhatsApp | Planned: in the capability matrix, actions hidden, manual handoff |
 | Docker image | Compose file validates; image **not built** here (no Docker daemon) |
 
 The capability matrix in **Integrations** shows publishing, formats, comments, DMs, analytics, retention, scheduling, authorization, quota and sandbox per platform.
@@ -87,7 +96,7 @@ The capability matrix in **Integrations** shows publishing, formats, comments, D
 ### Going live safely
 
 1. Re-check endpoints, scopes, metric names and quotas in Meta's and Google's current docs.
-2. Add an OAuth connect flow that stores tokens with `encryptSecret` (the adapters already read encrypted tokens).
+2. Add an OAuth connect flow per platform (Meta, Google, TikTok, X, LinkedIn, Pinterest) that stores tokens with `encryptSecret` (the adapters already read encrypted tokens).
 3. Set `PULSE7_PUBLIC_URL` to an https origin (or use S3) so Instagram can fetch media.
 4. Run a controlled test on a sandbox account, then set `PULSE7_ALLOW_LIVE=1` and switch one account from dry run to live.
 5. Keep new workspaces in Assisted mode; enable Automated only after duplicate, disconnect and pause tests pass on your accounts.

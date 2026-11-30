@@ -105,6 +105,8 @@ export interface ConnectedAccount extends Base {
   scopes: string[];
   fixtureBehavior: "ok" | "fail" | "timeout_once" | "rate_limit_once" | "auth_expired";
   demo: boolean;
+  /** Platform settings, e.g. Pinterest boardId, LinkedIn organization URN, X user id. */
+  config?: Record<string, string>;
 }
 
 export interface Campaign extends Base {
@@ -183,7 +185,7 @@ export interface ChannelCopy {
 
 export interface Check {
   id: string;
-  kind: "brand_voice" | "claim" | "disclosure" | "banned_phrase" | "rights";
+  kind: "brand_voice" | "claim" | "disclosure" | "banned_phrase" | "rights" | "format";
   status: "pass" | "warn" | "fail";
   message: string;
   resolved: boolean;

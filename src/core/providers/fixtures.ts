@@ -106,14 +106,25 @@ export class FixtureLLM implements LanguageModel {
     const tags: Record<string, string[]> = {
       instagram: ["#dubaibusiness", "#logistics", "#uaesme", "#samedaydelivery"],
       youtube: ["#Shorts", "#logistics", "#dubai"],
+      tiktok: ["#smallbusiness", "#dubai", "#logistics", "#fyp"],
+      x: ["#Logistics", "#Dubai"],
+      linkedin: ["#Logistics", "#SupplyChain", "#UAEBusiness"],
+      pinterest: ["#smallbusinesstips", "#shipping", "#dubai"],
     };
+    const en: Record<string, string> = {
+      linkedin: `Most SMEs in the UAE lose a day on every order through three avoidable dispatch mistakes: batching orders, running without live tracking, and using one courier for every route. ${brand.name} fixes all three. Comment ${kw} and we'll send you a 15-minute walkthrough.`,
+      x: `${hooks[best].text}. Same-day dispatch + live tracking from ${brand.name}. Reply ${kw} for a free walkthrough.`,
+      pinterest: `${hooks[best].text}. A practical checklist for UAE small businesses: same-day dispatch, live tracking and smarter courier routing.`,
+      tiktok: `${hooks[best].text} 📦 Comment ${kw} and we'll show you how.`,
+    };
+    const ctaFor = (p: string) => (p === "x" ? `Reply ${kw}` : p === "pinterest" ? "Visit the walkthrough" : `Comment ${kw}`);
     const captions = platforms.map((p) => ({
       platform: p,
-      en: `${hooks[best].text}. ${brand.name} gives you same-day dispatch and live tracking on every shipment. Comment ${kw} and we'll send you a free walkthrough.`,
+      en: en[p] ?? `${hooks[best].text}. ${brand.name} gives you same-day dispatch and live tracking on every shipment. Comment ${kw} and we'll send you a free walkthrough.`,
       ar: campaign.languages.includes("ar") ? AR.caption(brand.name, kw) : null,
-      title: p === "youtube" ? `${hooks[best].text} #Shorts`.slice(0, 95) : null,
+      title: p === "youtube" ? `${hooks[best].text} #Shorts`.slice(0, 95) : p === "pinterest" ? "3 shipping mistakes small businesses make" : null,
       hashtags: tags[p] ?? ["#business"],
-      cta: `Comment ${kw}`,
+      cta: ctaFor(p),
     }));
     return { draft: { hooks, selectedHook: best, script, captions, claims }, usage: FIXTURE_USAGE(12) };
   }
@@ -264,7 +275,8 @@ export class FixtureSocialAdapter implements SocialAdapter {
 
   private land(account: ConnectedAccount, key: string) {
     const ext = `fx_${account.platform}_${sha256Hex(key).slice(0, 12)}`;
-    const url = account.platform === "youtube" ? `https://youtube.example.test/shorts/${ext}` : `https://instagram.example.test/reel/${ext}`;
+    const paths: Record<string, string> = { youtube: "youtube.example.test/shorts", instagram: "instagram.example.test/reel", tiktok: "tiktok.example.test/video", x: "x.example.test/status", linkedin: "linkedin.example.test/feed/update", pinterest: "pinterest.example.test/pin" };
+    const url = `https://${paths[account.platform] ?? `${account.platform}.example.test/post`}/${ext}`;
     const now = isoNow();
     this.store.insert("fixture_posts", { id: uid("fxp"), workspaceId: account.workspaceId, createdAt: now, updatedAt: now, accountId: account.id, externalId: ext, idempotencyKey: key, url });
     return { externalPostId: ext, url, publishedAt: now };
@@ -306,27 +318,35 @@ export class FixtureSocialAdapter implements SocialAdapter {
     const impressions = Math.round(8000 + r() * 30000);
     const reach = Math.round(impressions * (0.6 + r() * 0.2));
     const views = Math.round(impressions * (0.8 + r() * 0.15));
-    const isYt = account.platform === "youtube";
-    const missing: { metric: string; reason: string }[] = [];
-    if (!isYt) missing.push({ metric: "avgWatchPct", reason: "Not exposed for this media type by the Instagram insights endpoint (fixture mirrors provider)" });
-    if (isYt) missing.push({ metric: "linkClicks", reason: "YouTube Shorts do not report link clicks; use UTM landing-page analytics" });
-    if (isYt) missing.push({ metric: "saves", reason: "YouTube does not report saves" });
+    const gaps = FIXTURE_GAPS[account.platform] ?? {};
+    const missing = Object.entries(gaps).map(([metric, reason]) => ({ metric, reason }));
+    const v = (metric: string, n: number) => (metric in gaps ? null : n);
     return {
       metrics: {
-        impressions,
-        reach,
+        impressions: v("impressions", impressions),
+        reach: v("reach", reach),
         views,
-        likes: Math.round(views * (0.04 + r() * 0.03)),
-        comments: Math.round(views * (0.004 + r() * 0.004)),
-        shares: Math.round(views * (0.003 + r() * 0.004)),
-        saves: isYt ? null : Math.round(views * (0.006 + r() * 0.006)),
-        linkClicks: isYt ? null : Math.round(reach * (0.008 + r() * 0.006)),
-        avgWatchPct: isYt ? Math.round((38 + r() * 30) * 10) / 10 : null,
+        likes: v("likes", Math.round(views * (0.04 + r() * 0.03))),
+        comments: v("comments", Math.round(views * (0.004 + r() * 0.004))),
+        shares: v("shares", Math.round(views * (0.003 + r() * 0.004))),
+        saves: v("saves", Math.round(views * (0.006 + r() * 0.006))),
+        linkClicks: v("linkClicks", Math.round(reach * (0.008 + r() * 0.006))),
+        avgWatchPct: v("avgWatchPct", Math.round((38 + r() * 30) * 10) / 10),
       },
       missing,
     };
   }
 }
+
+/** Metrics each platform does not report (fixtures mirror the live APIs so reports flag the same gaps). */
+const FIXTURE_GAPS: Record<string, Record<string, string>> = {
+  instagram: { avgWatchPct: "Instagram exposes average watch time, not watch percentage", linkClicks: "Reels have no link clicks; measured through UTM landing-page analytics" },
+  youtube: { linkClicks: "YouTube Shorts do not report link clicks; use UTM landing-page analytics", saves: "YouTube does not report saves", impressions: "Not available from the Analytics API" },
+  tiktok: { saves: "Not returned by video.list", linkClicks: "No link clicks on TikTok videos", avgWatchPct: "Retention is not exposed to Content Posting API apps", impressions: "Not returned by video.list", reach: "Not returned by video.list" },
+  x: { saves: "Bookmarks are not exposed for this access level", avgWatchPct: "Video retention is not exposed in public metrics", reach: "X reports impressions, not unique reach" },
+  linkedin: { saves: "LinkedIn does not report saves", avgWatchPct: "Video retention is not exposed for organization posts", reach: "Organization post stats report impressions, not unique reach" },
+  pinterest: { comments: "Not reported for Pins", shares: "Not reported for Pins", likes: "Pinterest reports saves instead of likes", reach: "Pin analytics report impressions, not unique reach" },
+};
 
 // ---------------------------------------------------------------------------
 export class FixtureCalendar implements CalendarPort {

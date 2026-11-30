@@ -104,6 +104,7 @@ export interface PublishRequest {
   content: ContentVersion;
   caption: string;
   title: string | null;
+  link: string | null;
   videoUrl: string | null;
   thumbnailUrl: string | null;
   idempotencyKey: string;

@@ -17,7 +17,7 @@ import {
 import { capabilityFor, ALL_PLATFORMS } from "./providers/capabilities.js";
 import { cancelJob, claimNext, completeJob, deferJob, enqueue, failJob, replayJob } from "./queue.js";
 import { CreateCampaignInput, parseOrThrow } from "./schemas.js";
-import { SEED } from "./seed.js";
+import { DEMO_ACCOUNT_IDS, SEED } from "./seed.js";
 import type { AgentKey, Campaign, ConnectedAccount, Job, JobQueue } from "./types.js";
 import { AGENTS } from "./types.js";
 import { isoNow, slugify, uid } from "./util.js";
@@ -514,13 +514,17 @@ export class Engine {
     if (existing && !opts.fresh) return { campaign: existing, created: false };
     const brand = repo.get("brands", SEED.brandId);
     const ig = repo.get("connected_accounts", SEED.igDemo), yt = repo.get("connected_accounts", SEED.ytDemo);
+    const demoAccounts = DEMO_ACCOUNT_IDS.map((id) => repo.maybe("connected_accounts", id)).filter((a): a is ConnectedAccount => !!a);
     const n = repo.count("campaigns", { demo: true }) + 1;
     const campaign = repo.tx(() => {
-      repo.update("connected_accounts", ig.id, { fixtureBehavior: opts.chaos ? "timeout_once" : "ok", status: "connected", paused: false });
-      repo.update("connected_accounts", yt.id, { fixtureBehavior: opts.chaos ? "rate_limit_once" : "ok", status: "connected", paused: false });
+      for (const a of demoAccounts) repo.update("connected_accounts", a.id, { fixtureBehavior: "ok", status: "connected", paused: false });
+      if (opts.chaos) {
+        repo.update("connected_accounts", ig.id, { fixtureBehavior: "timeout_once" });
+        repo.update("connected_accounts", yt.id, { fixtureBehavior: "rate_limit_once" });
+      }
       const c = repo.insert("campaigns", {
         brandId: brand.id, name: `Demo ${n} · Same-day delivery for Dubai SMEs`, slug: `demo-${n}-same-day`, objective: "Book walkthroughs with UAE SME owners. Keyword DEMO.",
-        offer: "Free 15-minute dispatch walkthrough", audience: brand.audience, markets: brand.markets, languages: ["en", "ar"], channels: [ig.id, yt.id], postingFrequency: "Demo: publish now",
+        offer: "Free 15-minute dispatch walkthrough", audience: brand.audience, markets: brand.markets, languages: ["en", "ar"], channels: demoAccounts.map((a) => a.id), postingFrequency: "Demo: publish now",
         budgetMinor: 100000, currency: brand.currency, goals: { leads: 2, meetings: 1 }, mode: "automated", timezone: brand.timezone, state: "draft", paused: false, demo: true,
         currentStep: null, spendMinor: 0, experimentIds: [], scheduleAt: null, pauseAtApproval: !!opts.pauseAtApproval,
       });
@@ -549,7 +553,7 @@ export class Engine {
       step("content", "Hooks, script and EN/AR captions", !!content, content ? `v${content.version}, ${content.hooks.length} hooks` : "", `#workflow/${c.id}/content`),
       step("production", "Rendered vertical video and thumbnail", media.length > 0, media.map((m) => m.kind).join(", "), `#workflow/${c.id}/production`),
       step("approval", "Approval of exact version and accounts", approval?.status === "approved", approval ? `${approval.status}${approval.automatic ? " (automated policy)" : ""}` : "", "#approvals"),
-      step("publish", "Published to Instagram and YouTube (simulated)", pubs.length > 0 && pubs.every((p) => p.status === "published"), pubs.map((p) => `${p.platform}: ${p.status}`).join(" · "), `#workflow/${c.id}/distribution`),
+      step("publish", `Published to ${pubs.length || 6} platforms (simulated)`, pubs.length > 0 && pubs.every((p) => p.status === "published"), pubs.map((p) => `${p.platform}: ${p.status}`).join(" · "), `#workflow/${c.id}/distribution`),
       step("inbound", "Inbound comment with keyword DEMO", msgs.some((m) => m.direction === "inbound"), `${msgs.filter((m) => m.direction === "inbound").length} inbound`, "#inbox"),
       step("reply", "Reply sent with campaign link", msgs.some((m) => m.direction === "outbound" && m.status === "sent"), `${msgs.filter((m) => m.status === "sent").length} sent, ${convs.filter((x) => x.status === "escalated").length} escalated`, "#inbox"),
       step("lead", "Lead created in CRM (deduplicated)", leads.length > 0, `${leads.length} lead(s)`, "#crm"),

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api } from "../api.js";
 import type { Brands, CampaignDetail, CampaignList, IntegrationsData } from "../types.js";
 import {
-  AGENT_ICON, DemoTag, Empty, ErrorNote, Icon, Loading, ModeTag, Modal, MoneyList, Pager, Status, ago, fmtDur, fmtMoney, fmtNum, fmtTime, useAction, useApi,
+  AGENT_ICON, DemoTag, Empty, ErrorNote, Icon, Loading, ModeTag, Modal, MoneyList, Pager, Status, ago, fmtDur, fmtMoney, fmtNum, fmtTime, useAction, useApi, PlatformOptions,
 } from "../ui.js";
 
 const STATES = ["draft", "researching", "writing", "producing", "awaiting_approval", "scheduled", "publishing", "published", "partially_failed", "failed", "archived"];
@@ -31,7 +31,7 @@ export function CampaignsPage() {
             <option value="">All states</option>{STATES.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
           </select>
           <select className="input" aria-label="Platform" value={f.platform ?? ""} onChange={(e) => set("platform", e.target.value)}>
-            <option value="">All platforms</option><option value="instagram">Instagram</option><option value="youtube">YouTube</option>
+            <option value="">All platforms</option><PlatformOptions />
           </select>
           <input className="input" type="date" aria-label="Created from" value={f.from?.slice(0, 10) ?? ""} onChange={(e) => set("from", e.target.value ? new Date(e.target.value).toISOString() : "")} />
           <input className="input" type="date" aria-label="Created to" value={f.to?.slice(0, 10) ?? ""} onChange={(e) => set("to", e.target.value ? new Date(e.target.value + "T23:59:59Z").toISOString() : "")} />

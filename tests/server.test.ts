@@ -33,7 +33,7 @@ describe("sqlite store", () => {
     assert.throws(() => s.tx(() => { s.update("leads", "l1", { score: 99 }); throw new Error("boom"); }));
     assert.equal(s.get("leads", "l1")!.score, 1);
     assert.equal(s.find("leads", { emailVerified: false }).length, 1, "boolean filters");
-    assert.equal(s.count("connected_accounts", { workspaceId: SEED.workspaceId, demo: true }), 2);
+    assert.equal(s.count("connected_accounts", { workspaceId: SEED.workspaceId, demo: true }), 6, "one demo account per platform");
     s.close();
   });
 

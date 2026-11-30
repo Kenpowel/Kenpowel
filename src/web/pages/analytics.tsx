@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../api.js";
 import type { AnalyticsData, CalendarData, IntegrationsData, JobsData, ResearchData } from "../types.js";
-import { DemoTag, Empty, ErrorNote, Loading, ModeTag, MoneyList, Pager, Stat, Status, ago, fmtNum, fmtTime, useAction, useApi } from "../ui.js";
+import { DemoTag, Empty, ErrorNote, Loading, ModeTag, MoneyList, Pager, Stat, Status, ago, fmtNum, fmtTime, useAction, useApi, PlatformOptions, PLATFORMS, platformLabel } from "../ui.js";
 
 export function AnalyticsPage() {
   const { data, error, loading } = useApi<AnalyticsData>("/api/analytics", undefined, 4000);
@@ -33,7 +33,7 @@ export function AnalyticsPage() {
               <div>
                 <h3>Views by destination</h3>
                 <div className="bars" role="img" aria-label="Views per platform">{r.byPlatform.map((p) => <div key={p.publicationId} style={{ height: `${((p.views ?? 0) / maxV) * 100}%` }} title={`${p.platform}: ${fmtNum(p.views)}`} />)}</div>
-                <div className="row" style={{ justifyContent: "space-around" }}>{r.byPlatform.map((p) => <span key={p.publicationId} className="faint">{p.platform} · {fmtNum(p.views)}</span>)}</div>
+                <div className="row" style={{ justifyContent: "space-around" }}>{r.byPlatform.map((p) => <span key={p.publicationId} className="faint">{platformLabel(p.platform)} · {fmtNum(p.views)}</span>)}</div>
               </div>
               <div>
                 <h3>Missing metrics</h3>
@@ -75,7 +75,7 @@ export function IntegrationsPage() {
           <thead><tr><th>Account</th><th>Mode</th><th>Status</th><th>Adapter</th><th>Publish</th><th>Replies</th><th>DMs</th><th>Analytics</th><th>Actions</th></tr></thead>
           <tbody>{data.accounts.map(({ account: a, capabilities: c }) => (
             <tr key={a.id}>
-              <td><strong>{a.platform}</strong> @{a.handle} {a.demo && <DemoTag />}</td>
+              <td><strong>{platformLabel(a.platform)}</strong> @{a.handle} {a.demo && <DemoTag />}</td>
               <td><ModeTag mode={a.mode} /></td>
               <td><Status s={a.paused ? "paused" : a.status} />{!a.hasToken && a.mode !== "fixture" && <div className="faint" style={{ fontSize: 11 }}>no credentials yet</div>}</td>
               <td><Status s={c.status} /></td>
@@ -102,7 +102,7 @@ export function IntegrationsPage() {
           <thead><tr><th>Platform</th><th>Status</th><th>Publish</th><th>Formats</th><th>Comments</th><th>DMs</th><th>Analytics</th><th>Retention</th><th>Scheduling</th><th>Sandbox</th><th>Authorization</th><th>Quota</th></tr></thead>
           <tbody>{data.platforms.map(({ platform: p, capabilities: c }) => (
             <tr key={p}>
-              <td><strong>{p}</strong></td><td><Status s={c.status} /></td><td>{yes(c.publish)}</td><td className="faint">{c.mediaFormats.join("; ") || "—"}</td>
+              <td><strong>{platformLabel(p)}</strong></td><td><Status s={c.status} /></td><td>{yes(c.publish)}</td><td className="faint">{c.mediaFormats.join("; ") || "—"}</td>
               <td>{c.commentRead ? (c.commentReply ? "read + reply" : "read") : "—"}</td><td>{c.dmReply.replace("_", " ")}</td><td>{yes(c.analytics)}</td><td>{yes(c.retentionMetrics)}</td><td>{c.scheduling}</td><td>{yes(c.sandbox)}</td>
               <td className="faint" style={{ minWidth: 220 }}>{c.authorization}</td><td className="faint" style={{ minWidth: 180 }}>{c.quota}</td>
             </tr>
@@ -182,11 +182,11 @@ export function CalendarPage() {
   const from = start.toISOString(), to = new Date(start.getTime() + 7 * 86400000).toISOString();
   const { data, error, loading } = useApi<CalendarData>("/api/calendar", { from, to, platform: platform || undefined }, 3000);
   const days = Array.from({ length: 7 }, (_, i) => new Date(start.getTime() + i * 86400000));
-  const color: Record<string, string> = { instagram: "#FF8FB1", youtube: "#FF6B6B" };
+  const color: Record<string, string> = Object.fromEntries(PLATFORMS.map((p) => [p.id, p.color]));
   return (
     <>
       <section className="hero"><div><div className="eyebrow">Calendar · Asia/Dubai</div><h1>Scheduled and published posts</h1><p>One record per account. Each destination publishes and retries on its own.</p></div>
-        <select className="input" style={{ width: "auto" }} aria-label="Platform" value={platform} onChange={(e) => setPlatform(e.target.value)}><option value="">All platforms</option><option value="instagram">Instagram</option><option value="youtube">YouTube</option></select>
+        <select className="input" style={{ width: "auto" }} aria-label="Platform" value={platform} onChange={(e) => setPlatform(e.target.value)}><option value="">All platforms</option><PlatformOptions /></select>
       </section>
       <ErrorNote error={error} />
       {loading && !data ? <div className="glass card"><Loading /></div> : (
@@ -202,7 +202,7 @@ export function CalendarPage() {
                 {items.map(({ publication: p, campaign, account }) => (
                   <a key={p.id} href={`#workflow/${p.campaignId}/distribution`} className="calpost" style={{ ["--agent" as string]: color[p.platform] ?? "var(--accent)", textDecoration: "none" }}>
                     <div className="row" style={{ gap: 4 }}><Status s={p.status} /></div>
-                    <div>{p.platform} @{account.handle}</div>
+                    <div>{platformLabel(p.platform)} @{account.handle}</div>
                     <div className="faint">{fmtTime(p.publishedAt ?? p.scheduledAt, false)} · {campaign?.name.slice(0, 28)}</div>
                   </a>
                 ))}

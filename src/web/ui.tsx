@@ -247,3 +247,16 @@ export function Sparkline({ values, color = "var(--accent)", height = 36 }: { va
     </svg>
   );
 }
+
+export const PLATFORMS: { id: string; label: string; color: string }[] = [
+  { id: "instagram", label: "Instagram", color: "#FF8FB1" },
+  { id: "youtube", label: "YouTube", color: "#FF6B6B" },
+  { id: "tiktok", label: "TikTok", color: "#5FE3E0" },
+  { id: "x", label: "X (Twitter)", color: "#C9CDD8" },
+  { id: "linkedin", label: "LinkedIn", color: "#6FA8FF" },
+  { id: "pinterest", label: "Pinterest", color: "#FF5A5F" },
+];
+export const platformLabel = (id: string) => PLATFORMS.find((p) => p.id === id)?.label ?? id;
+export function PlatformOptions() {
+  return <>{PLATFORMS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</>;
+}

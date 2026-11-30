@@ -136,6 +136,16 @@ export async function handleEngagement({ deps, repo, job }: JobContext): Promise
       repo.update("conversations", conv.id, { intent: intent.intent, intentConfidence: intent.confidence, status: "closed" });
       return { intent: intent.intent, action: "closed_spam" };
     }
+    const capabilities = deps.ports.social(account).capabilities(account);
+    if ((conv.kind === "comment" && !capabilities.commentReply) || (conv.kind === "dm" && capabilities.dmReply === "none")) {
+      // The platform offers no reply API for this channel: hand off to a person, but still capture the lead.
+      return repo.tx(() => {
+        const leadId = QUALIFYING.has(intent.intent) ? upsertLeadFromConversation(repo, brand, campaign, conv, intent.intent).id : conv.leadId;
+        repo.update("conversations", conv.id, { intent: intent.intent, intentConfidence: intent.confidence, status: "escalated", leadId });
+        repo.audit("conversation.manual_handoff", "conversation", conv.id, { platform: conv.platform, reason: `${conv.platform} has no ${conv.kind} reply API` }, campaign?.id ?? null, conv.demo);
+        return { intent: intent.intent, action: "manual_handoff", leadId };
+      });
+    }
     const lang = /[؀-ۿ]/.test(msg.text) ? "ar" : "en";
     const link = campaign ? campaignLink(brand, campaign, account, conv.publicationId ?? undefined) : brand.landingUrl;
     const { text } = await deps.ports.llm.reply({ brand, text: msg.text, intent: intent.intent, link, lang, handle: conv.participantHandle });
