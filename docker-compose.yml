@@ -1,0 +1,28 @@
+# Web, worker and scheduler run as separate processes sharing one data volume
+# (SQLite in WAL mode + rendered media). See README "Scaling" for Postgres/Redis.
+x-app: &app
+  build: .
+  env_file: .env
+  volumes: [pulse7-data:/data]
+  restart: unless-stopped
+services:
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["sh", "-c", "node --no-warnings dist/server/migrate.js && node --no-warnings dist/server/seed.js"]
+  web:
+    <<: *app
+    command: ["node", "--no-warnings", "dist/server/web.js"]
+    ports: ["3456:3456"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://localhost:3456/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 15s }
+  worker:
+    <<: *app
+    command: ["node", "--no-warnings", "dist/server/worker.js"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+  scheduler:
+    <<: *app
+    command: ["node", "--no-warnings", "dist/server/scheduler.js"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+volumes:
+  pulse7-data:

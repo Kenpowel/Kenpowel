@@ -1,0 +1,63 @@
+// Server-side composition of the integration ports.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Deps } from "../core/deps.js";
+import { Engine } from "../core/engine.js";
+import { ProviderError } from "../core/errors.js";
+import { capabilityFor } from "../core/providers/capabilities.js";
+import {
+  FixtureBilling, FixtureCalendar, FixtureCrm, FixtureLLM, FixtureSocialAdapter, FixtureSourceFeed, FixtureTTS, SvgPreviewRenderer,
+} from "../core/providers/fixtures.js";
+import type { Ports, SocialAdapter } from "../core/providers/ports.js";
+import type { Store } from "../core/store.js";
+import type { ConnectedAccount } from "../core/types.js";
+import { InstagramAdapter } from "./adapters/instagram.js";
+import { YouTubeAdapter } from "./adapters/youtube.js";
+import { config } from "./config.js";
+import { decryptSecret } from "./crypto.js";
+import { AnthropicLLM } from "./llm-anthropic.js";
+import { log } from "./logger.js";
+import { FfmpegRenderer, RemoteRenderer } from "./renderer-ffmpeg.js";
+import { LocalStorage } from "./storage-local.js";
+
+class UnsupportedAdapter implements SocialAdapter {
+  readonly platform = "fixture" as const;
+  capabilities(a: ConnectedAccount) { return capabilityFor(a.platform); }
+  private no(): never { throw new ProviderError("This platform's live adapter is not implemented yet; use manual handoff", false); }
+  async publish() { return this.no(); }
+  async findByIdempotencyKey() { return this.no(); }
+  async reply() { return this.no(); }
+  async metrics() { return this.no(); }
+}
+
+export async function serverPorts(store: Store): Promise<Ports> {
+  const storage = new LocalStorage(join(config.mediaDir, ".."));
+  const ffmpegOk = config.renderer === "ffmpeg" && (await FfmpegRenderer.available());
+  const renderer = config.remoteRenderUrl ? new RemoteRenderer(config.remoteRenderUrl) : ffmpegOk ? new FfmpegRenderer(storage, join(config.mediaDir, "..", "render-tmp"), config.fontPath) : new SvgPreviewRenderer(storage);
+  const token = (a: ConnectedAccount) => {
+    if (!a.tokenCiphertext) throw new ProviderError("Account has no stored credentials", false);
+    return decryptSecret(a.tokenCiphertext);
+  };
+  const fixture = new FixtureSocialAdapter(store);
+  const ig = new InstagramAdapter(token, (p) => (p.startsWith("http") ? p : `${config.publicUrl}${p}`));
+  const yt = new YouTubeAdapter(token, (url) => readFileSync(join(config.mediaDir, "..", url.replace(/^\//, ""))));
+  const unsupported = new UnsupportedAdapter();
+  return {
+    llm: config.useAnthropic ? new AnthropicLLM(config.anthropicModel) : new FixtureLLM(),
+    tts: new FixtureTTS(),
+    renderer,
+    storage,
+    sourceFeed: new FixtureSourceFeed(),
+    social: (a) => (a.mode === "fixture" ? fixture : a.platform === "instagram" ? ig : a.platform === "youtube" ? yt : unsupported),
+    calendar: new FixtureCalendar(store),
+    billing: new FixtureBilling(),
+    crm: new FixtureCrm(),
+    webhookSecret: () => config.fixtureWebhookSecret,
+    clock: { now: () => Date.now() },
+  };
+}
+
+export async function serverEngine(store: Store): Promise<Engine> {
+  const deps: Deps = { store, ports: await serverPorts(store), log };
+  return new Engine(deps, { allowLive: config.allowLive });
+}
