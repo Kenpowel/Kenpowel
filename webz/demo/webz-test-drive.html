@@ -1,0 +1,335 @@
+<title>WEBZ Test Drive</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product console you can drive end to end
+   IDEA the WEBZ factory floor: leads move along a production line from FIND to PORTAL
+   PICTURE the generated customer website, live in a device frame, changing as you act
+   COLOUR white / deep navy ground, ink, WEBZ indigo leads, cyan supports, green for money
+   TYPE Space Grotesk + Inter
+   LAYOUT laptop: line strip on top, leads left, device + controls right, Command band below; phone: line, device, controls, leads */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d1a);--ink:light-dark(#0b1020,#e8ecf6);--muted:light-dark(#566079,#9aa3b8);--line:light-dark(rgba(12,18,38,.1),rgba(255,255,255,.1));--glass:light-dark(rgba(255,255,255,.72),rgba(22,28,48,.7));--tint:light-dark(#f3f4ff,#141a33);--p:#4f46e5;--p2:#0891b2;--ok:light-dark(#047857,#34d399);--warn:light-dark(#b45309,#fbbf24);--bad:light-dark(#b91c1c,#f87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 520px at 90% -10%,color-mix(in srgb,var(--p) 18%,transparent),transparent 65%),radial-gradient(700px 460px at -10% 100%,color-mix(in srgb,var(--p2) 14%,transparent),transparent 60%)}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}
+h2{font-size:22px}
+h3{font-size:16px}
+p{margin:0}
+.muted{color:var(--muted)}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.head p{max-width:62ch;margin-top:8px}
+.btn{font:600 14px Inter,sans-serif;border:0;border-radius:999px;padding:11px 18px;background:var(--p);color:#fff;cursor:pointer;min-height:44px}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ok{background:#059669}.btn.bad{background:#dc2626}
+.btn.sm{padding:7px 13px;min-height:36px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
+.line{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:20px}
+.st{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);position:relative}
+.st b{font:700 24px "Space Grotesk",sans-serif;display:block}
+.st span{font-size:13px;color:var(--muted)}
+.st.on{border-color:var(--p);box-shadow:0 0 0 1px var(--p) inset}
+.st::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px}
+.st:last-child::after{content:none}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
+.leads{padding:14px;display:grid;gap:8px}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-radius:12px;border:1px solid transparent;cursor:pointer;background:none;color:inherit;text-align:left;font:inherit;width:100%}
+.lead:hover{background:var(--tint)}
+.lead.sel{border-color:var(--p);background:var(--tint)}
+.lead .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lead .m{font-size:13px;color:var(--muted);grid-column:1}
+.lead .sc{grid-row:1/3;grid-column:2;align-self:center;font:700 18px "Space Grotesk";text-align:right}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--p) 14%,transparent);color:var(--p);white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.add{border-top:1px solid var(--line);padding-top:12px;margin-top:4px;display:grid;gap:8px}
+input,select,textarea{font:16px Inter,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;font-size:14px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--ink);font:600 13px Inter;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px}
+.seg button.on{background:var(--p);color:#fff}
+.device{border-radius:20px;border:1px solid var(--line);background:#0b1020;padding:10px;margin-inline:auto;transition:max-width .3s}
+.device.phone{max-width:400px;border-radius:34px;padding:12px}
+.chrome{display:flex;gap:8px;align-items:center;padding:2px 6px 9px;color:#cbd5e1;font-size:12px}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#334155;display:inline-block}
+.url{flex:1;background:#1e293b;border-radius:8px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen{height:min(560px,70vh);overflow:auto;border-radius:12px;background:#fff;position:relative}
+.device.phone .screen{border-radius:22px}
+.empty{height:100%;display:grid;place-items:center;text-align:center;padding:24px;color:#475569;font-size:15px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0 10px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 14px Inter;padding:9px 14px;border-radius:12px;cursor:pointer;white-space:nowrap;min-height:40px}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pane{padding:18px}
+.checks{display:grid;gap:6px;margin:10px 0}
+.chk{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.chk b{width:18px;flex:none}
+.msg{white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,monospace;background:var(--tint);border-radius:12px;padding:14px;max-height:340px;overflow:auto;overflow-wrap:anywhere}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.plan{border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--bg);color:inherit;text-align:left;font:inherit}
+.plan.on{border-color:var(--p);box-shadow:0 0 0 1px var(--p) inset}
+.plan b{font:700 20px "Space Grotesk";display:block;margin-top:4px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:14px 0}
+.kpi{padding:14px}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi b{display:block;font:700 clamp(22px,2.6vw,28px) "Space Grotesk";white-space:nowrap}
+.cmd{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.log{max-height:330px;overflow:auto;font-size:13px}
+.log div{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.log time{color:var(--muted);font-variant-numeric:tabular-nums}
+.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.out{display:grid;gap:6px;margin-top:12px;font-size:14px}
+.out div{display:flex;justify-content:space-between;gap:10px}
+.out div:last-child{font-weight:700;border-top:1px solid var(--line);padding-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.switch{display:flex;gap:8px;align-items:center;font-size:14px}
+.switch input{width:auto}
+@media(max-width:900px){.main,.cmd{grid-template-columns:minmax(0,1fr)}.leads{order:3}}
+@media(max-width:640px){.line{grid-template-columns:repeat(3,minmax(0,1fr))}.st:nth-child(3)::after{content:none}.calc{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<section class="band">
+  <div class="head">
+    <div><h1>WEBZ test drive</h1>
+    <p class="muted">The real WEBZ pipeline running in your browser: find a business, build its website, prepare the outreach, take payment, publish, then edit it as the customer. Payments and sending are simulated; nothing leaves this page.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cycle">Run autopilot cycle</button><button class="btn ghost" id="reset">Reset</button></div>
+  </div>
+  <div class="line" id="line"></div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="main">
+    <aside class="panel leads" id="leadsBox">
+      <div class="bar" style="margin:0"><h3>Leads</h3><span class="muted" style="font-size:13px">score · stage</span></div>
+      <div id="leads" style="display:grid;gap:4px"></div>
+      <form class="add" id="addForm">
+        <h3>Add a business</h3>
+        <div><label for="fName">Business name</label><input id="fName" required placeholder="e.g. Blue Wave Physiotherapy"></div>
+        <div class="row2">
+          <div><label for="fCat">Category</label><input id="fCat" required placeholder="Physiotherapy"></div>
+          <div><label for="fCity">City</label><input id="fCity" required placeholder="Abu Dhabi"></div>
+        </div>
+        <div class="row2">
+          <div><label for="fRating">Google rating</label><input id="fRating" type="number" step="0.1" min="1" max="5" placeholder="4.6"></div>
+          <div><label for="fReviews">Reviews</label><input id="fReviews" type="number" min="0" placeholder="85"></div>
+        </div>
+        <div><label for="fEmail">Public business email</label><input id="fEmail" type="email" placeholder="info@business.ae"></div>
+        <div><label for="fWeb">Current website</label><select id="fWeb"><option value="none">No website</option><option value="broken">Broken / parked</option><option value="outdated">Outdated</option><option value="modern">Modern (not a fit)</option></select></div>
+        <button class="btn">Add and verify</button>
+      </form>
+    </aside>
+
+    <div>
+      <div class="bar">
+        <div id="selHead"><h2>Select a lead</h2></div>
+        <div class="seg"><button class="on" data-v="desk">Desktop</button><button data-v="phone">Phone</button></div>
+      </div>
+      <div class="device" id="device">
+        <div class="chrome"><i></i><i></i><i></i><div class="url" id="url">webz preview</div></div>
+        <div class="screen" id="screen"><div class="empty">Pick a lead and press <b>&nbsp;Build website&nbsp;</b> or run an autopilot cycle.</div></div>
+      </div>
+      <div class="tabs" id="tabs"><button data-t="audit" class="on">1 · Audit</button><button data-t="sell">2 · Outreach</button><button data-t="pay">3 · Checkout</button><button data-t="portal">4 · Customer portal</button></div>
+      <div class="panel pane" id="pane"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="head"><div><h2>WEBZ Command</h2><p class="muted">What the Super Admin sees, updating as you work.</p></div>
+    <label class="switch"><input type="checkbox" id="approval" checked> Require approval before sending</label></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="cmd">
+    <div class="panel pane"><h3>AIXO agent activity</h3><div class="log" id="log"></div></div>
+    <div class="panel pane"><h3>Hosting profitability</h3>
+      <div class="calc" style="margin-top:10px">
+        <div><label for="c1">Active hosting customers</label><input id="c1" type="number" value="1000"></div>
+        <div><label for="c2">New websites this month</label><input id="c2" type="number" value="100"></div>
+        <div><label for="c3">Hosting cost / site (AED)</label><input id="c3" type="number" value="10"></div>
+        <div><label for="c4">Acquisition cost / new site (AED)</label><input id="c4" type="number" value="100"></div>
+      </div>
+      <div class="out" id="calcOut"></div>
+      <p class="note">START plan prices. Before tax, payment fees, churn and payroll.</p>
+    </div>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const PLANS={start:{n:'START',setup:500,mo:100,f:'Up to 5 pages, WhatsApp, enquiry form'},pro:{n:'PRO',setup:1000,mo:200,f:'15 pages, bookings, SEO, multilingual'},ai:{n:'AI',setup:1500,mo:350,f:'Chatbot, lead qualification, CRM'},shop:{n:'SHOP',setup:2000,mo:500,f:'Store, cart, payments, orders'}};
+const IND={
+ dental:[/dent|orthodont/i,'Dental Clinic',['#0e7490','#ecfeff','#164e63'],['General Dentistry','Teeth Whitening','Orthodontics','Dental Implants','Pediatric Dentistry','Emergency Care'],'Book an appointment'],
+ medical:[/clinic|doctor|medical|physio|health/i,'Clinic',['#0f766e','#f0fdfa','#134e4a'],['Consultations','Diagnostics','Preventive Care','Family Medicine','Rehabilitation','Follow-up Care'],'Book a consultation'],
+ beauty:[/salon|beauty|spa|barber|nail|hair/i,'Beauty & Wellness',['#be185d','#fdf2f8','#831843'],['Hair Styling','Colour & Highlights','Manicure & Pedicure','Facials','Bridal Packages','Massage'],'Book your visit'],
+ restaurant:[/restaurant|cafe|coffee|bakery|food|grill/i,'Restaurant',['#b45309','#fffbeb','#78350f'],['Dine-in','Takeaway','Delivery','Catering','Private Events','Daily Specials'],'Reserve a table'],
+ automotive:[/car|auto|garage|tyre|mechanic/i,'Automotive Services',['#1d4ed8','#eff6ff','#1e3a8a'],['Servicing & Maintenance','Diagnostics','Tyres & Alignment','AC Repair','Body & Paint','Recovery'],'Book a service'],
+ legal:[/law|legal|advocate/i,'Legal Services',['#334155','#f8fafc','#0f172a'],['Corporate Law','Contracts','Litigation','Real Estate','Family Law','Consultations'],'Request a consultation'],
+ fitness:[/gym|fitness|yoga|pilates/i,'Fitness',['#dc2626','#fef2f2','#7f1d1d'],['Personal Training','Group Classes','Nutrition Plans','Yoga','Strength & Conditioning','Memberships'],'Start your free trial'],
+ general:[/.*/,'Business',['#0f172a','#f8fafc','#020617'],['Consultation','Professional Services','Customer Support','Custom Solutions','Maintenance','Training'],'Get in touch']};
+const OUTDATED_HTML=`<html><head><title>Golden Scissors Ladies Salon</title><meta name="description" content="Ladies salon in Sharjah offering bridal makeup and keratin treatments since 2009"><meta name="theme-color" content="#9d174d"></head><body><table><tr><td><font>Welcome</font></td></tr></table>...<h1>Golden Scissors Ladies Salon</h1><h2>Bridal makeup</h2><h2>Keratin treatment</h2><a href="mailto:info@goldenscissors.example">Email</a><a href="/contact.html">Contact Us</a> © 2012</body></html>`;
+const SEED=[
+ {name:'Al Noor Dental Care',category:'Dental clinic',city:'Dubai',address:'Al Barsha 1, Dubai',phone:'+971 4 555 0101',rating:4.7,reviews:212,email:'info@alnoor-dental.example',status:'none'},
+ {name:'Saffron Grill House',category:'Restaurant',city:'Dubai',address:'Karama, Dubai',phone:'+971 4 555 0104',rating:4.4,reviews:530,email:'orders@saffrongrill.example',status:'none'},
+ {name:'Golden Scissors Salon',category:'Beauty salon',city:'Sharjah',address:'Al Majaz 2, Sharjah',phone:'+971 6 555 0102',rating:4.5,reviews:98,email:'info@goldenscissors.example',status:'outdated',html:OUTDATED_HTML},
+ {name:'Speedline Auto Garage',category:'Car repair',city:'Ajman',address:'Industrial Area 1, Ajman',phone:'+971 6 555 0103',rating:4.2,reviews:64,email:'',form:'speedline-auto.example/contact',status:'broken'},
+ {name:'Iron Pulse Fitness',category:'Gym',city:'Abu Dhabi',address:'Khalidiya, Abu Dhabi',phone:'+971 2 555 0105',rating:4.8,reviews:301,email:'team@ironpulse.example',status:'modern'},
+ {name:'Hassan & Partners Legal',category:'Law firm',city:'Abu Dhabi',address:'Corniche Road, Abu Dhabi',phone:'+971 2 555 0106',rating:4.1,reviews:22,email:'',status:'none'}];
+const STAGES=[['FIND','discovered'],['BUILD','built'],['SELL','contacted'],['PAY','won'],['LIVE','live'],['PORTAL','edited']];
+const $=s=>document.querySelector(s);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const aed=n=>'AED '+Math.round(n).toLocaleString('en-US');
+let S,sel=null,tab='audit',view='desk',plan='start',approval=true;
+
+function industry(c,n){for(const[k,v]of Object.entries(IND))if(k!=='general'&&v[0].test(c+' '+n))return k;return'general'}
+function score(b){return Math.min(100,({none:45,broken:40,outdated:30,modern:0})[b.status]+Math.min(20,Math.round(b.reviews/10))+(b.rating>=4?10:b.rating>=3?5:0)+(b.email?15:0)+(b.form?5:0)+(b.phone?5:0))}
+function audit(b){
+ if(b.status==='none')return{reasons:['No website on the Google listing'],signals:{}};
+ if(b.status==='broken')return{reasons:['Site did not load (HTTP 503) or is a parked page'],signals:{}};
+ if(b.status==='modern')return{reasons:['Mobile-friendly, HTTPS, current copyright: not a prospect'],signals:{}};
+ const h=b.html||'';const yr=(h.match(/©\s*(\d{4})/)||[])[1];
+ const r=[];if(!/name=["']?viewport/i.test(h))r.push('Not mobile-friendly (no viewport tag)');r.push('No HTTPS');if(yr)r.push('Copyright '+yr);if(/<table/i.test(h))r.push('Table-based layout');if(/<font/i.test(h))r.push('Uses <font> tags');
+ return{reasons:r,existing:{title:(h.match(/<title>([^<]*)/)||[])[1],description:(h.match(/name="description" content="([^"]*)/)||[])[1],theme:(h.match(/theme-color" content="(#[0-9a-f]{6})/i)||[])[1]}};
+}
+function newLead(d){const b={id:'b'+Math.random().toString(36).slice(2,8),country:'AE',address:'',phone:'',email:'',form:'',rating:null,reviews:0,...d};b.industry=industry(b.category,b.name);b.score=score(b);b.stage='discovered';b.outreach=[];b.versions=[];b.views=0;return b}
+function spec(b){const i=IND[b.industry],a=audit(b),x=a.existing||{};
+ return{name:b.name,headline:x.title||`${i[1]} in ${b.city}, done properly`,sub:`${b.name} serves customers across ${b.city} with dependable, professional ${i[1].toLowerCase()} services.`,
+ about:x.description||`${b.name} is a ${i[1].toLowerCase()} based in ${b.city}. We focus on clear communication, fair service and results our customers come back for.${b.rating?` Customers rate us ${b.rating.toFixed(1)} out of 5 on Google.`:''}`,
+ services:i[3].slice(),cta:i[4],phone:b.phone,primary:x.theme||i[2][0],surface:i[2][1],ink:i[2][2],
+ faq:[['How do I book?','Call or WhatsApp us, or send an enquiry using the form and we will reply promptly.'],['Where are you located?',b.address||`We are based in ${b.city}.`],['What are your opening hours?','Contact us for current opening hours.']]}}
+function siteHTML(b){const s=b.spec,live=b.stage==='live'||b.stage==='edited';
+ const css=`:host{--p:${s.primary};--s:${s.surface};--ink:${s.ink};--muted:color-mix(in srgb,var(--ink) 65%,white);--glass:rgba(255,255,255,.66);--line:rgba(15,23,42,.08)}*{box-sizing:border-box;margin:0;padding:0}.sb{container-type:inline-size;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--s);line-height:1.6;min-height:100%}.w{max-width:1040px;margin:0 auto;padding:0 20px}.demo{position:sticky;top:0;z-index:5;background:#0f172a;color:#fff;font-size:13px;text-align:center;padding:9px 14px}.demo b{color:#7dd3fc}header{position:sticky;top:${live?0:38}px;z-index:4;backdrop-filter:blur(12px);background:var(--glass);border-bottom:1px solid var(--line)}header .w{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}.logo{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden}.logo i{width:30px;height:30px;border-radius:9px;background:var(--p);flex:none}nav{display:flex;gap:18px;font-size:14px;opacity:.8}.btn{display:inline-block;background:var(--p);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap;border:0}.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}.hero{position:relative;overflow:hidden;padding:72px 0 56px}.hero:before{content:"";position:absolute;right:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--p) 35%,transparent),transparent 70%)}.badge{display:inline-block;background:var(--glass);border:1px solid var(--line);padding:5px 13px;border-radius:999px;font-size:13px;margin-bottom:18px;position:relative}h1{font-size:clamp(30px,6cqi,54px);line-height:1.05;letter-spacing:-.03em;max-width:16ch;position:relative}.hero p{font-size:18px;color:var(--muted);max-width:52ch;margin:16px 0 26px;position:relative}.ctas{display:flex;gap:10px;flex-wrap:wrap;position:relative}section{padding:56px 0}h2{font-size:clamp(24px,4cqi,34px);letter-spacing:-.02em;margin-bottom:10px}.lead{color:var(--muted);max-width:60ch;margin-bottom:26px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px -20px rgba(15,23,42,.4)}.card h3{font-size:17px;margin-bottom:4px}.card p{color:var(--muted);font-size:14px}.split{display:grid;grid-template-columns:1.1fr .9fr;gap:30px}.hl{display:flex;flex-wrap:wrap;gap:8px;list-style:none}.hl li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:14px}.map{border-radius:18px;min-height:220px;background:linear-gradient(135deg,color-mix(in srgb,var(--p) 18%,#fff),#fff);border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted)}.map b{display:block;color:var(--ink);font-size:16px}details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:8px}summary{font-weight:600;cursor:pointer}details p{margin-top:6px;color:var(--muted)}form{display:grid;gap:10px}input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit;background:#fff}footer{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.wa{position:sticky;bottom:14px;margin:-58px 14px 0 auto;width:50px;height:50px;border-radius:50%;background:#25d366;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.25)}@container (max-width:700px){nav{display:none}.split{grid-template-columns:1fr}.hero{padding:48px 0 40px}header .btn{display:none}}`;
+ const html=`<div class="sb">${live?'':`<div class="demo">Free website concept for <strong>${e(s.name)}</strong> by WEBZ, not affiliated with or endorsed by ${e(s.name)}. <b>Make it yours →</b></div>`}
+<header><div class="w"><div class="logo"><i></i>${e(s.name)}</div><nav><span>Services</span><span>About</span><span>FAQ</span><span>Contact</span></nav><span class="btn">${e(s.cta)}</span></div></header>
+<section class="hero"><div class="w"><div class="badge">${b.rating?`★ ${b.rating.toFixed(1)} · ${b.reviews} Google reviews`:e(IND[b.industry][1]+' · '+b.city)}</div><h1>${e(s.headline)}</h1><p>${e(s.sub)}</p><div class="ctas"><span class="btn">${e(s.cta)}</span>${s.phone?`<span class="btn g">Call ${e(s.phone)}</span>`:''}</div></div></section>
+<section><div class="w"><h2>Services</h2><p class="lead">What we can help you with.</p><div class="grid">${s.services.map(x=>`<div class="card"><h3>${e(x)}</h3><p>Professional ${e(x.toLowerCase())} delivered by an experienced local team.</p></div>`).join('')}</div></div></section>
+<section><div class="w split"><div><h2>About ${e(s.name)}</h2><p class="lead">${e(s.about)}</p><ul class="hl"><li>Experienced local team</li><li>Clear, upfront communication</li><li>Convenient location</li>${b.rating>=4?`<li>Rated ${b.rating.toFixed(1)}★ by ${b.reviews} customers</li>`:''}</ul></div><div class="map"><div><b>${e(b.address||b.city)}</b>Google map appears here on the live site</div></div></div></section>
+<section><div class="w"><h2>Frequently asked questions</h2>${s.faq.map(f=>`<details><summary>${e(f[0])}</summary><p>${e(f[1])}</p></details>`).join('')}</div></section>
+<section><div class="w split"><div><h2>${e(s.cta)}</h2><p class="lead">Send us a message and we will get back to you shortly.</p>${b.address?`<p><b>Address:</b> ${e(b.address)}</p>`:''}${s.phone?`<p><b>Phone:</b> ${e(s.phone)}</p>`:''}</div><form class="card" onsubmit="return false"><input placeholder="Your name"><input placeholder="Phone or email"><textarea placeholder="How can we help?"></textarea><span class="btn">Send enquiry</span></form></div></section>
+<footer><div class="w">© ${new Date().getFullYear()} ${e(s.name)}${b.address?' · '+e(b.address):''}${live?' · Website by WEBZ':''}</div></footer>${s.phone?'<div class="wa">WA</div>':''}</div>`;
+ return{css,html}}
+function slug(b){return b.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+b.city.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
+function message(b,step){const u=`https://webz.intelsity.com/p/${slug(b)}`;const why={none:'we could not find a website for your business',broken:'your current website did not load properly when we checked it',outdated:'your current website looks like it could use a refresh, for example it is not easy to use on mobile phones'}[b.status];
+ return{subject:`${b.name}: we designed a website for you (free preview)`,body:`Hello ${b.name} team,
+
+I'm writing from Intelsity's WEBZ studio in ${b.city}. While looking at local ${b.category.toLowerCase()} businesses, ${why}${b.rating?`, which is a shame given your ${b.rating.toFixed(1)}★ rating from ${b.reviews} Google reviews`:''}.
+
+So we built ${b.status==='outdated'?'a free redesign concept of your website':'a free website concept for your business'}, using the public information on your Google listing:
+${u}
+
+If you like it, you can make it yours online in a few minutes: AED 500 one-time + AED 100/month (hosting, SSL, updates included). You can ask for changes before paying. If not, simply ignore this message.
+
+Kind regards,
+WEBZ by Intelsity
+Intelsity, Dubai, United Arab Emirates
+
+You received this one-off business message because your business is publicly listed. To never hear from us again: https://webz.intelsity.com/unsubscribe/${b.id}/…`}}
+function gate(b){const sent=S.leads.reduce((n,x)=>n+x.outreach.length,0);return[
+ [!S.suppressed.includes(b.id),'Not on the suppression list'],[b.country==='AE','Country is on the allow-list (AE)'],[sent<50,`Under the daily cap (${sent}/50 today)`],
+ [!b.outreach.length,'Not contacted before (one first touch per business)'],[!!(b.email||b.form),b.email?'Public business email found':b.form?'Contact form found (no CAPTCHA, robots.txt allows)':'No permitted channel']]}
+function log(agent,msg){S.events.unshift({t:new Date().toTimeString().slice(0,8),agent,msg});S.events=S.events.slice(0,60)}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+function save(){try{localStorage.setItem('webzDemo',JSON.stringify(S))}catch{}}
+function init(){S={leads:SEED.map(newLead),events:[],suppressed:[],customers:[]};S.leads.forEach(b=>log('FIND',`Found ${b.name} (${b.category}, ${b.city}), website: ${b.status}, score ${b.score}`));sel=S.leads[0].id}
+
+// ---- actions ----
+function build(b){if(b.spec)return;b.spec=spec(b);b.versions=[{v:1,note:b.status==='outdated'?'Redesign from existing site':'Initial build',spec:JSON.parse(JSON.stringify(b.spec))}];b.stage='built';log('BUILD',`${b.status==='outdated'?'Redesign':'New site'} for ${b.name} → /p/${slug(b)} (QA passed: 9/9 checks)`)}
+function queue(b){const g=gate(b);if(!g.every(x=>x[0])){if(!(b.email||b.form)){b.stage='no channel';log('SELL',`${b.name}: no permitted channel, skipped`)}return false}
+ const m=message(b);b.outreach.push({...m,channel:b.email?'email':'contact form',target:b.email||b.form,status:approval?'awaiting approval':'sent (dry-run)'});b.stage=approval?'approval':'contacted';
+ log('SELL',approval?`Message for ${b.name} waiting for approval`:`${b.email?'Email':'Contact form'} → ${b.name}`);return true}
+function approve(b){const o=b.outreach.find(x=>x.status==='awaiting approval');if(!o)return;o.status='sent (dry-run)';b.stage='contacted';log('SELL',`Approved and sent: ${o.channel} → ${b.name}`)}
+function cycle(){let n=0;for(const b of S.leads){if(S.suppressed.includes(b.id))continue;
+ if(b.stage==='discovered'){if(b.status==='modern'){b.stage='not a fit';log('FIND',`${b.name} has a modern website: not a prospect`);continue}if(b.score>=40){build(b);n++}}
+ if(b.stage==='built'&&queue(b))n++}
+ log('AIXO',`Autopilot cycle complete: ${n} actions`);toast(`Autopilot cycle: ${n} actions`)}
+function pay(b){const p=PLANS[plan];b.customer={plan,since:new Date().toISOString().slice(0,10),email:b.email||'owner@business.example'};S.customers.push(b.id);b.stage='live';
+ log('PAY',`${b.name} paid ${aed(p.setup+p.mo)} (WEBZ ${p.n}: setup + first month)`);log('CLOUD',`${b.name} is live at https://${slug(b)}.sites.webz.intelsity.com with SSL`);log('PAY',`Onboarding email and portal link sent to ${b.customer.email}`)}
+function edit(b,txt){const s=b.spec,t=txt.trim();let m,done='';
+ const colors={blue:'#1d4ed8',green:'#047857',red:'#dc2626',purple:'#7c3aed',orange:'#c2410c',black:'#111827',pink:'#be185d',teal:'#0f766e',gold:'#a16207',navy:'#1e3a8a'};
+ if(m=t.match(/headline (?:to|:)\s*["']?(.+?)["']?$/i)){s.headline=m[1];done='Headline updated'}
+ else if(m=t.match(/(?:phone|number)(?: number)? (?:to|:)\s*(.+)$/i)){s.phone=m[1];done='Phone number updated'}
+ else if(m=t.match(/^add (?:a )?(?:service )?["']?(.+?)["']?(?: service)?$/i)){s.services.push(m[1].replace(/^./,c=>c.toUpperCase()));done=`Added service "${m[1]}"`}
+ else if(m=t.match(/^remove (?:service )?["']?(.+?)["']?$/i)){const k=s.services.findIndex(x=>x.toLowerCase()===m[1].toLowerCase());if(k<0)return'Could not find that service';s.services.splice(k,1);done=`Removed "${m[1]}"`}
+ else if(m=t.match(/colou?r (?:to|:)\s*(#[0-9a-f]{6}|\w+)/i)){const c=m[1].startsWith('#')?m[1]:colors[m[1].toLowerCase()];if(!c)return'Unknown colour: try blue, green, red, purple, orange, black, pink, teal, gold, navy or a #hex';s.primary=c;done='Brand colour changed'}
+ else if(m=t.match(/(?:button|cta) (?:to|:)\s*["']?(.+?)["']?$/i)){s.cta=m[1];done='Button text updated'}
+ else if(m=t.match(/about (?:to|:)\s*(.+)$/i)){s.about=m[1];done='About text updated'}
+ else return'This demo understands: headline to …, phone to …, add …, remove …, colour to …, button to …, about to …. The real product sends any wording to Claude.';
+ b.versions.push({v:b.versions.length+1,note:t,spec:JSON.parse(JSON.stringify(s))});if(b.stage==='live')b.stage='edited';log('AI',`${b.name}: ${done} (v${b.versions.length} published)`);return done}
+
+// ---- render ----
+const stageIdx=st=>({discovered:0,'not a fit':0,'no channel':1,built:1,approval:2,contacted:2,live:4,edited:5})[st]??0;
+const pillFor=st=>({built:'',approval:'warn',contacted:'',live:'ok',edited:'ok','not a fit':'bad',suppressed:'bad','no channel':'bad'})[st]??'';
+function renderLine(){const c=[S.leads.length,S.leads.filter(b=>b.spec).length,S.leads.filter(b=>b.outreach.length).length,S.customers.length,S.leads.filter(b=>stageIdx(b.stage)>=4).length,S.leads.filter(b=>b.versions.length>1&&b.customer).length];
+ const b=cur();$('#line').innerHTML=STAGES.map((s,i)=>`<div class="st ${b&&stageIdx(b.stage)===i?'on':''}"><span>${s[0]}</span><b>${c[i]}</b></div>`).join('')}
+function renderLeads(){$('#leads').innerHTML=S.leads.map(b=>{const st=S.suppressed.includes(b.id)?'suppressed':b.stage;return`<button class="lead ${b.id===sel?'sel':''}" data-id="${b.id}"><span class="n">${e(b.name)}</span><span class="m">${e(b.city)} · <span class="pill ${pillFor(st)}">${e(st)}</span></span><span class="sc">${b.score}</span></button>`}).join('')}
+const cur=()=>S.leads.find(b=>b.id===sel);
+function renderPreview(){const b=cur(),scr=$('#screen');$('#device').classList.toggle('phone',view==='phone');
+ if(!b){return}$('#selHead').innerHTML=`<h2>${e(b.name)}</h2><p class="muted" style="font-size:13px;margin-top:4px">${e(b.category)} · ${e(b.city)} · score ${b.score}</p>`;
+ const live=stageIdx(b.stage)>=4;$('#url').textContent=b.spec?(live?`https://${slug(b)}.sites.webz.intelsity.com`:`webz.intelsity.com/p/${slug(b)}  (noindex preview)`):'not built yet';
+ if(S.suppressed.includes(b.id)){scr.innerHTML='<div class="empty">Opted out. The preview was deleted and this business will never be contacted again.</div>';return}
+ if(!b.spec){scr.innerHTML=`<div class="empty"><div>No website yet for <b>${e(b.name)}</b>.<br><br>${b.status==='modern'?'This business already has a modern site, so WEBZ skips it.':'<button class="btn" id="buildNow">Build website</button>'}</div></div>`;return}
+ const {css,html}=siteHTML(b);let host=scr.querySelector('.host');if(!host){scr.innerHTML='<div class="host"></div>';host=scr.querySelector('.host');host.attachShadow({mode:'open'})}host.shadowRoot.innerHTML=`<style>${css}</style>${html}`}
+function renderTabs(){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab))}
+function renderPane(){const b=cur(),P=$('#pane');if(!b){P.innerHTML='';return}const sup=S.suppressed.includes(b.id);
+ if(tab==='audit'){const a=audit(b);P.innerHTML=`<h3>Website audit</h3><p class="muted" style="margin-top:4px">Status: <span class="pill ${b.status==='modern'?'ok':b.status==='outdated'?'warn':'bad'}">${b.status}</span></p>
+ <div class="checks">${a.reasons.map(r=>`<div class="chk"><b>${b.status==='modern'?'✓':'•'}</b>${e(r)}</div>`).join('')}</div>
+ ${a.existing?`<p class="note">Redesign keeps their real title, description and brand colour <span class="pill" style="background:${e(a.existing.theme)};color:#fff">${e(a.existing.theme)}</span></p>`:''}
+ <p style="margin-top:12px"><b>Opportunity score ${b.score}/100</b></p><p class="note">Website status + Google reviews + rating + reachable by a permitted channel.</p>
+ ${!b.spec&&b.status!=='modern'&&!sup?'<button class="btn" id="buildNow2" style="margin-top:12px">Build website</button>':''}`}
+ if(tab==='sell'){const o=b.outreach[0];const g=gate(b);P.innerHTML=!b.spec?'<p class="muted">Build the website first.</p>':o?`<h3>${e(o.subject)}</h3><p class="muted" style="margin:4px 0 10px">${e(o.channel)} → ${e(o.target)} · <span class="pill ${o.status.startsWith('sent')?'ok':'warn'}">${e(o.status)}</span></p><div class="msg">${e(o.body)}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${o.status==='awaiting approval'?'<button class="btn ok" id="approve">Approve and send</button>':''}${sup?'':'<button class="btn ghost" id="unsub">Simulate: business clicks unsubscribe</button>'}</div><p class="note">Dry-run: in this demo nothing is actually sent.</p>`
+ :`<h3>Compliance gate</h3><div class="checks">${g.map(x=>`<div class="chk"><b style="color:var(${x[0]?'--ok':'--bad'})">${x[0]?'✓':'✕'}</b>${e(x[1])}</div>`).join('')}</div>${sup?'':`<button class="btn" id="queue" ${g.every(x=>x[0])?'':'disabled'}>Prepare outreach</button>`}`}
+ if(tab==='pay'){if(!b.spec){P.innerHTML='<p class="muted">Build the website first.</p>';return}if(b.customer){const p=PLANS[b.customer.plan];P.innerHTML=`<h3>Paid · WEBZ ${p.n}</h3><p class="muted" style="margin-top:6px">Customer since ${b.customer.since}. ${aed(p.mo)}/month renews automatically. Failed payments trigger a reminder; cancelling suspends the site.</p><div class="checks"><div class="chk"><b>✓</b>Setup fee ${aed(p.setup)} collected</div><div class="chk"><b>✓</b>Subscription active</div><div class="chk"><b>✓</b>Site published with SSL + CDN, preview banner removed, indexing allowed</div><div class="chk"><b>✓</b>Onboarding email and portal link sent</div></div>`;return}
+ P.innerHTML=`<h3>Make this website yours</h3><p class="muted" style="margin-top:4px">What ${e(b.name)} sees after opening the preview. One checkout: setup fee + monthly hosting.</p>
+ <div class="plans">${Object.entries(PLANS).map(([k,p])=>`<button class="plan ${plan===k?'on':''}" data-p="${k}"><span class="pill">${p.n}</span><b>${aed(p.setup)}</b><span class="muted" style="font-size:13px">+ ${aed(p.mo)}/mo<br>${p.f}</span></button>`).join('')}</div>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn ok" id="pay" ${sup?'disabled':''}>Pay ${aed(PLANS[plan].setup+PLANS[plan].mo)} with test card</button><span class="muted" style="font-size:13px">Simulated Stripe Checkout</span></div>`}
+ if(tab==='portal'){if(!b.customer){P.innerHTML='<p class="muted">The portal opens after payment (tab 3).</p>';return}
+ P.innerHTML=`<h3>Ask WEBZ AI</h3><p class="muted" style="margin-top:4px">Change the site in plain words. It updates in the frame above.</p>
+ <form id="editForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="editIn" placeholder="add Home visits" style="flex:1;min-width:200px"><button class="btn">Publish change</button></form>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${['headline to Gentle family dentistry in Al Barsha','add Home visits','colour to navy','phone to +971 50 555 0199','button to Book online'].map(x=>`<button class="btn sm ghost ex">${e(x)}</button>`).join('')}</div>
+ <h3 style="margin-top:18px">Versions</h3><div class="checks">${b.versions.slice().reverse().map(v=>`<div class="chk" style="justify-content:space-between"><span>v${v.v} · ${e(v.note)}</span>${v.v===b.versions.length?'<span class="pill ok">current</span>':`<button class="btn sm ghost rb" data-v="${v.v}">Restore</button>`}</div>`).join('')}</div>`}}
+function renderKpis(){const mrr=S.customers.reduce((n,id)=>n+PLANS[S.leads.find(b=>b.id===id).customer.plan].mo,0),setup=S.customers.reduce((n,id)=>n+PLANS[S.leads.find(b=>b.id===id).customer.plan].setup,0);
+ const sent=S.leads.filter(b=>b.outreach.some(o=>o.status.startsWith('sent'))).length;
+ $('#kpis').innerHTML=[['Businesses found',S.leads.length],['Sites built',S.leads.filter(b=>b.spec).length],['Awaiting approval',S.leads.filter(b=>b.stage==='approval').length],['Messages sent',sent],['Customers',S.customers.length],['MRR',aed(mrr)],['Setup revenue',aed(setup)],['Opt-outs',S.suppressed.length]].map(k=>`<div class="panel kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+ $('#log').innerHTML=S.events.map(x=>`<div><time>${x.t}</time><span class="pill">${x.agent}</span><span>${e(x.msg)}</span></div>`).join('')||'<p class="muted">No activity yet.</p>'}
+function calc(){const g=i=>+$('#'+i).value||0;const h=g('c1')*100,s=g('c2')*500,hc=g('c1')*g('c3'),ac=g('c2')*g('c4');$('#calcOut').innerHTML=[['Hosting revenue',h],['Website development revenue',s],['Direct hosting costs',-hc],['Acquisition and development costs',-ac],['Monthly contribution',h+s-hc-ac]].map(r=>`<div><span>${r[0]}</span><span style="white-space:nowrap">${r[1]<0?'− ':''}${aed(Math.abs(r[1]))}</span></div>`).join('')}
+function render(){renderLine();renderLeads();renderPreview();renderTabs();renderPane();renderKpis();save()}
+
+// ---- events ----
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const b=cur();
+ if(t.dataset.id){sel=t.dataset.id;const x=cur();tab=x.customer?'portal':x.outreach.length?'sell':x.spec?'sell':'audit';render();if(innerWidth<900)$('#device').scrollIntoView({behavior:'smooth'});return}
+ if(t.dataset.t){tab=t.dataset.t;renderTabs();renderPane();return}
+ if(t.dataset.v&&t.closest('.seg')){view=t.dataset.v;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===t));renderPreview();return}
+ if(t.dataset.p){plan=t.dataset.p;renderPane();return}
+ if(t.id==='buildNow'||t.id==='buildNow2'){build(b);tab='sell';toast('Website built and passed QA');render()}
+ if(t.id==='queue'){queue(b);toast(approval?'Waiting in the approval queue':'Sent (dry-run)');render()}
+ if(t.id==='approve'){approve(b);toast('Approved and sent (dry-run)');render()}
+ if(t.id==='unsub'){S.suppressed.push(b.id);b.stage='suppressed';b.outreach.forEach(o=>{if(o.status==='awaiting approval')o.status='cancelled'});log('SELL',`${b.name} opted out: email, domain and phone suppressed forever; preview deleted`);toast('Opt-out honoured');render()}
+ if(t.id==='pay'){pay(b);tab='portal';toast('Payment received: site is live');render()}
+ if(t.classList.contains('ex')){$('#editIn').value=t.textContent;$('#editForm').requestSubmit();return}
+ if(t.classList.contains('rb')){const v=b.versions.find(x=>x.v===+t.dataset.v);b.spec=JSON.parse(JSON.stringify(v.spec));b.versions.push({v:b.versions.length+1,note:`Restored v${v.v}`,spec:JSON.parse(JSON.stringify(v.spec))});log('AI',`${b.name}: restored v${v.v}`);toast(`Restored v${v.v}`);render()}
+ if(t.id==='cycle'){cycle();render()}
+ if(t.id==='reset'){init();tab='audit';render();toast('Demo reset')}});
+document.addEventListener('submit',ev=>{ev.preventDefault();
+ if(ev.target.id==='editForm'){const r=edit(cur(),$('#editIn').value);toast(r);render()}
+ if(ev.target.id==='addForm'){const b=newLead({name:$('#fName').value.trim(),category:$('#fCat').value.trim(),city:$('#fCity').value.trim(),rating:+$('#fRating').value||null,reviews:+$('#fReviews').value||0,email:$('#fEmail').value.trim(),status:$('#fWeb').value,phone:'+971 4 555 0'+Math.floor(100+Math.random()*899)});
+  if(b.status==='outdated')b.html=OUTDATED_HTML.replace(/Golden Scissors Ladies Salon/g,b.name).replace(/#9d174d/,'');
+  S.leads.unshift(b);sel=b.id;tab='audit';log('FIND',`Added ${b.name}, website: ${b.status}, score ${b.score}`);ev.target.reset();render();toast('Business added and verified')}});
+$('#approval').addEventListener('change',ev=>{approval=ev.target.checked;log('AIXO',approval?'Approval queue switched on':'Fully autonomous sending switched on (within caps)');renderKpis()});
+['c1','c2','c3','c4'].forEach(i=>$('#'+i).addEventListener('input',calc));
+
+try{const s=JSON.parse(localStorage.getItem('webzDemo'));if(s&&s.leads)S=s}catch{}
+if(!S)init();sel=sel||S.leads[0].id;calc();render();
+}
+</script>
