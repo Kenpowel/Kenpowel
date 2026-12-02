@@ -1,0 +1,30 @@
+# Automatic HTTPS for the WEBZ app and every customer site.
+{
+	on_demand_tls {
+		ask http://web:8080/api/tls-ask
+	}
+}
+
+# Platform: marketing site, previews, checkout, portal, admin.
+{$WEBZ_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:8080
+}
+
+# Customer sites: <slug>.{$WEBZ_SITES_DOMAIN} served as static files straight from disk.
+*.{$WEBZ_SITES_DOMAIN} {
+	encode zstd gzip
+	@slug header_regexp slug Host ^([a-z0-9-]+)\.
+	root * /srv/data/sites/{re.slug.1}
+	file_server
+	header Cache-Control "public, max-age=300"
+}
+
+# Customer custom domains (CNAME'd to us): on-demand TLS.
+# /api/tls-ask only approves domains connected to a live customer site.
+:443 {
+	tls {
+		on_demand
+	}
+	reverse_proxy web:8080
+}

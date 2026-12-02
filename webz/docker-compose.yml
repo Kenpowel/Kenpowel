@@ -1,0 +1,32 @@
+# WEBZ on a single VPS (Contabo / Hetzner / OVHcloud). Works as-is under Coolify or Dokploy too.
+services:
+  web:
+    build: .
+    env_file: .env
+    volumes: [webz-data:/app/data]
+    restart: unless-stopped
+
+  autopilot:
+    build: .
+    env_file: .env
+    command: ["node", "--no-warnings", "src/cli.js", "autopilot"]
+    volumes: [webz-data:/app/data]
+    restart: unless-stopped
+    depends_on: [web]
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment:
+      WEBZ_DOMAIN: ${WEBZ_DOMAIN:-webz.localhost}
+      WEBZ_SITES_DOMAIN: ${WEBZ_BASE_DOMAIN:-sites.webz.localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - webz-data:/srv/data:ro
+      - caddy-data:/data
+    restart: unless-stopped
+    depends_on: [web]
+
+volumes:
+  webz-data:
+  caddy-data:

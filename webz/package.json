@@ -1,0 +1,33 @@
+{
+  "name": "webz",
+  "version": "0.1.0",
+  "description": "WEBZ by Intelsity - autonomous AI website factory: discover, design, deliver, host.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "webz": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node --no-warnings src/server/index.js",
+    "autopilot": "node --no-warnings src/cli.js autopilot",
+    "cli": "node --no-warnings src/cli.js",
+    "seed": "node --no-warnings src/cli.js seed-demo",
+    "test": "node --no-warnings --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "nodemailer": "^10.6.3",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.40"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  }
+}
