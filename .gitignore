@@ -4,3 +4,7 @@ data/
 .env
 *.log
 test-results/
+marketing/.tmp/
+marketing/kit/*.mp4
+marketing/kit/*.gif
+marketing/kit/*.wav

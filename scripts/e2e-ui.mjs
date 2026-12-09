@@ -29,7 +29,7 @@ await page.getByText("0 duplicates created").waitFor({ timeout: 20_000 });
 console.log("replay: 0 duplicates");
 await page.screenshot({ path: `${OUT}/demo.png`, fullPage: true });
 
-const pages = ["overview", "campaigns", "research", "studio", "calendar", "approvals", "inbox", "analytics", "crm", "integrations", "jobs"];
+const pages = ["overview", "campaigns", "research", "studio", "calendar", "approvals", "inbox", "analytics", "crm", "integrations", "jobs", "assets", "settings"];
 for (const p of pages) {
   await page.goto(`${BASE}/#${p}`);
   await page.waitForTimeout(900);
@@ -41,6 +41,20 @@ for (const st of ["research", "content", "production", "distribution", "engageme
   await page.waitForTimeout(700);
   if (st === "production" || st === "content") await page.screenshot({ path: `${OUT}/workflow-${st}.png`, fullPage: true });
 }
+// Customer view: comment as a customer on X, get the reply, book a slot
+await page.goto(`${BASE}/#customer`);
+const xLabel = (await page.locator("#c-plat option").allTextContents()).find((t) => t.startsWith("X"));
+await page.selectOption("#c-plat", { label: xLabel });
+await page.locator(".cphone .composer button").click();
+await page.locator(".cphone .bubble.out button").first().waitFor({ timeout: 20_000 });
+await page.locator(".cphone .bubble.out button").first().click();
+await page.getByText("You’re booked").waitFor({ timeout: 15_000 });
+await page.screenshot({ path: `${OUT}/customer.png`, fullPage: true });
+console.log("customer: comment → reply → booked");
+await page.getByRole("tab", { name: "Client results portal" }).click();
+await page.waitForTimeout(1200);
+await page.screenshot({ path: `${OUT}/client-portal.png`, fullPage: true });
+
 // AIXO preview + confirm
 await page.goto(`${BASE}/#overview`);
 await page.fill("#aixo-input", "Hey AIXO, draft next week's logistics campaign");
@@ -54,7 +68,7 @@ console.log("aixo: campaign created from command");
 const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 phone.on("pageerror", (e) => errors.push(String(e)));
 await phone.context().addCookies(await page.context().cookies());
-for (const p of ["overview", "demo", "inbox"]) {
+for (const p of ["overview", "demo", "inbox", "customer", "assets", "settings"]) {
   await phone.goto(`${BASE}/#${p}`);
   await phone.waitForTimeout(900);
   const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

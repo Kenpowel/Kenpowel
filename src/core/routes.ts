@@ -5,7 +5,7 @@ import type { Engine } from "./engine.js";
 import { AppError } from "./errors.js";
 import {
   AccountUpdateInput, AixoInput, BookInput, CampaignUpdateInput, DecideApprovalInput, DemoInput, EditContentInput, ExperimentDecisionInput,
-  LeadUpdateInput, ReplyDecisionInput, RerunStageInput, SimulateInboundInput, parseOrThrow,
+  LeadUpdateInput, ReplyDecisionInput, RerunStageInput, SimulateInboundInput, parseOrThrow, WorkspaceUpdateInput, BrandUpdateInput,
 } from "./schemas.js";
 
 export interface RouteRequest {
@@ -46,7 +46,7 @@ export const ROUTES: Route[] = [
   { method: "GET", path: "/api/jobs", summary: "Jobs and dead letters", handler: (e, r) => e.jobs(r.ctx, { status: q(r, "status"), campaignId: q(r, "campaignId"), page: page(r) }) },
   { method: "POST", path: "/api/jobs/:id/replay", summary: "Replay a failed or dead-lettered job", handler: (e, r) => e.replayJob(r.ctx, r.params.id) },
   { method: "POST", path: "/api/jobs/:id/cancel", summary: "Cancel a queued job", handler: (e, r) => e.cancelJob(r.ctx, r.params.id) },
-  { method: "GET", path: "/api/inbox", summary: "Social inbox conversations", handler: (e, r) => e.inbox(r.ctx, { status: q(r, "status"), platform: q(r, "platform"), campaignId: q(r, "campaignId"), page: page(r) }) },
+  { method: "GET", path: "/api/inbox", summary: "Social inbox conversations", handler: (e, r) => e.inbox(r.ctx, { status: q(r, "status"), platform: q(r, "platform"), campaignId: q(r, "campaignId"), handle: q(r, "handle"), page: page(r) }) },
   { method: "POST", path: "/api/messages/:id/decision", summary: "Approve (optionally edit) or reject a drafted reply", body: "ReplyDecisionInput", handler: (e, r) => { const v = parseOrThrow(ReplyDecisionInput, r.body, "Reply decision"); return e.decideReply(r.ctx, r.params.id, v.decision, v.text); } },
   { method: "POST", path: "/api/inbox/simulate", summary: "Send a signed fixture webhook (demo accounts only)", body: "SimulateInboundInput", handler: (e, r) => e.simulateInbound(r.ctx, parseOrThrow(SimulateInboundInput, r.body, "Simulated inbound")) },
   { method: "GET", path: "/api/crm", summary: "Leads, opportunities, meetings, suppressions", handler: (e, r) => e.crm(r.ctx, { stage: q(r, "stage"), q: q(r, "q"), page: page(r) }) },
@@ -60,6 +60,10 @@ export const ROUTES: Route[] = [
   { method: "POST", path: "/api/experiments/:id/decision", summary: "Accept or reject an experiment for the next run", body: "ExperimentDecisionInput", handler: (e, r) => e.decideExperiment(r.ctx, r.params.id, parseOrThrow(ExperimentDecisionInput, r.body, "Experiment decision").decision) },
   { method: "GET", path: "/api/integrations", summary: "Connected accounts and capability matrix", handler: (e, r) => e.integrations(r.ctx) },
   { method: "PATCH", path: "/api/accounts/:id", summary: "Pause, change mode, reconnect, inject fixture failures", body: "AccountUpdateInput", handler: (e, r) => e.updateAccount(r.ctx, r.params.id, parseOrThrow(AccountUpdateInput, r.body, "Account update")) },
+  { method: "GET", path: "/api/settings", summary: "Your settings: workspace, people, brand rules, accounts, services", handler: (e, r) => e.settings(r.ctx) },
+  { method: "PATCH", path: "/api/workspace", summary: "Update workspace defaults (owner)", body: "WorkspaceUpdateInput", handler: (e, r) => e.updateWorkspace(r.ctx, parseOrThrow(WorkspaceUpdateInput, r.body, "Workspace update")) },
+  { method: "PATCH", path: "/api/brands/:id", summary: "Update brand voice, claims, banned phrases, reply topics, spend cap", body: "BrandUpdateInput", handler: (e, r) => e.updateBrand(r.ctx, r.params.id, parseOrThrow(BrandUpdateInput, r.body, "Brand update")) },
+  { method: "GET", path: "/api/campaigns/:id/kit", summary: "Ready-to-publish asset kit per platform with Spokecast script", handler: (e, r) => e.assetKit(r.ctx, r.params.id) },
   { method: "GET", path: "/api/audit", summary: "Audit log", handler: (e, r) => e.audit(r.ctx, { campaignId: q(r, "campaignId"), page: page(r) }) },
   { method: "GET", path: "/api/demo", summary: "Guided demo status", handler: (e, r) => e.demoStatus(r.ctx) },
   { method: "POST", path: "/api/demo/run", summary: "Run the end-to-end demo", body: "DemoInput", handler: (e, r) => e.runDemo(r.ctx, parseOrThrow(DemoInput, r.body ?? {}, "Demo")) },

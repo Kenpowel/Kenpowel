@@ -1,0 +1,154 @@
+{
+  "generated": "2026-12-09T08:07:47.528Z",
+  "totalSec": 28.7,
+  "voice": "flite slt (synthetic placeholder; swap for a brand voice)",
+  "scenes": [
+    {
+      "kind": "hook",
+      "lines": [
+        "Your social media,",
+        "run by 7 AI agents."
+      ],
+      "hi": "7 AI agents",
+      "vo": "Your social media, run by seven A.I. agents.",
+      "sub": "Your social media, run by seven AI agents.",
+      "start": 0,
+      "end": 4.1,
+      "voDur": 3.390938
+    },
+    {
+      "kind": "research",
+      "lines": [
+        "It finds what your",
+        "audience wants."
+      ],
+      "hi": "audience",
+      "vo": "Pulse seven researches what your audience actually wants.",
+      "sub": "Pulse7 researches what your audience actually wants.",
+      "start": 4.1,
+      "end": 8.1,
+      "voDur": 3.256563
+    },
+    {
+      "kind": "production",
+      "lines": [
+        "Writes it. Renders",
+        "the video."
+      ],
+      "hi": "Renders",
+      "vo": "Then it writes the script, and renders the video, in English and Arabic.",
+      "sub": "Then it writes the script and renders the video, in English and Arabic.",
+      "start": 8.1,
+      "end": 12.8,
+      "voDur": 4.008063
+    },
+    {
+      "kind": "distribute",
+      "lines": [
+        "Posted to six",
+        "platforms at once."
+      ],
+      "hi": "six",
+      "vo": "It posts to TikTok, Instagram, X, YouTube, LinkedIn, and Pinterest.",
+      "sub": "It posts to TikTok, Instagram, X, YouTube, LinkedIn and Pinterest.",
+      "start": 12.8,
+      "end": 18.8,
+      "voDur": 5.263
+    },
+    {
+      "kind": "engage",
+      "lines": [
+        "Every comment answered.",
+        "Every lead booked."
+      ],
+      "hi": "booked.",
+      "vo": "Every comment gets an answer. And every lead gets booked.",
+      "sub": "Every comment gets an answer. Every lead gets booked.",
+      "start": 18.8,
+      "end": 23,
+      "voDur": 3.530875
+    },
+    {
+      "kind": "cta",
+      "lines": [],
+      "vo": "Pulse seven, by Intelsity. Comment demo, to see it work.",
+      "sub": "Pulse7 by Intelsity. Comment DEMO to see it work.",
+      "start": 23,
+      "end": 28.7,
+      "voDur": 4.102125
+    }
+  ],
+  "formats": [
+    {
+      "id": "vertical-9x16",
+      "W": 1080,
+      "H": 1920,
+      "for": [
+        "TikTok",
+        "Instagram Reels",
+        "YouTube Shorts"
+      ]
+    },
+    {
+      "id": "square-1x1",
+      "W": 1080,
+      "H": 1080,
+      "for": [
+        "LinkedIn",
+        "X",
+        "Instagram feed"
+      ]
+    },
+    {
+      "id": "pin-2x3",
+      "W": 1000,
+      "H": 1500,
+      "for": [
+        "Pinterest"
+      ]
+    },
+    {
+      "id": "landscape-16x9",
+      "W": 1920,
+      "H": 1080,
+      "for": [
+        "YouTube",
+        "LinkedIn",
+        "X"
+      ]
+    }
+  ],
+  "captions": {
+    "tiktok": {
+      "file": "vertical-9x16",
+      "text": "Your social media, run by 7 AI agents 🤖📈 Research → video → posted to 6 platforms → every comment answered → meetings booked. Comment DEMO and we'll show you.\n\n#AIagents #socialmediamarketing #smallbusiness #dubai #marketingautomation",
+      "title": null
+    },
+    "instagram": {
+      "file": "vertical-9x16",
+      "text": "Seven AI agents. One growth loop.\n\nPulse7 researches what your audience wants, writes and renders the video, posts it to TikTok, Instagram, X, YouTube, LinkedIn and Pinterest, answers every comment and books the meeting. In English and Arabic.\n\nComment DEMO and we'll send you a walkthrough.\n\nسبعة وكلاء ذكاء اصطناعي يديرون حساباتك على وسائل التواصل: من البحث إلى الفيديو إلى النشر والرد وحجز الاجتماعات. علّق بكلمة DEMO.\n\n#AIagents #socialmediamarketing #dubaibusiness #uaesme #marketingautomation #reels",
+      "title": null
+    },
+    "youtube": {
+      "file": "vertical-9x16",
+      "title": "7 AI agents run your social media (research → video → leads) #Shorts",
+      "text": "Pulse7 by Intelsity: seven AI agents that research, write, render, publish to 6 platforms, reply to every comment and book meetings.\n\nSee it work: https://intelsity.example.com/pulse7?utm_source=youtube&utm_medium=social&utm_campaign=pulse7-launch\n\n#Shorts #AIagents #marketingautomation"
+    },
+    "x": {
+      "file": "square-1x1",
+      "text": "Your social media, run by 7 AI agents.\n\nResearch → video → 6 platforms → replies → booked meetings.\n\nReply DEMO to see it work. https://intelsity.example.com/pulse7?utm_source=x&utm_medium=social&utm_campaign=pulse7-launch",
+      "title": null
+    },
+    "linkedin": {
+      "file": "square-1x1",
+      "text": "Most teams lose hours every week researching, writing, editing, posting and answering comments across six platforms.\n\nPulse7 by Intelsity hands that to seven AI agents:\n1. Research finds what your audience wants, with sources\n2. Content writes hooks, scripts and captions in English and Arabic\n3. Production renders the video with voiceover and subtitles\n4. Distribution posts to TikTok, Instagram, X, YouTube, LinkedIn and Pinterest\n5. Engagement answers comments and hands complaints to a person\n6. Analytics measures what worked and proposes the next test\n7. Monetization books the meeting and tracks the pipeline\n\nNothing goes out without your approval unless you set the rules.\n\nComment DEMO for a walkthrough: https://intelsity.example.com/pulse7?utm_source=linkedin&utm_medium=social&utm_campaign=pulse7-launch\n\n#AI #MarketingAutomation #SocialMediaMarketing #UAE",
+      "title": null
+    },
+    "pinterest": {
+      "file": "pin-2x3",
+      "title": "7 AI agents that run your social media",
+      "text": "How Pulse7 turns one brief into posts on six platforms, replies to every comment and books meetings. A practical look at AI marketing automation for small businesses.\n\n#marketingtips #smallbusinesstips #aitools",
+      "link": "https://intelsity.example.com/pulse7?utm_source=pinterest&utm_medium=social&utm_campaign=pulse7-launch"
+    }
+  }
+}

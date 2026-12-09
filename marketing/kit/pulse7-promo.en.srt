@@ -1,0 +1,23 @@
+1
+00:00:00,250 --> 00:00:03,641
+Your social media, run by seven AI agents.
+
+2
+00:00:04,350 --> 00:00:07,607
+Pulse7 researches what your audience actually wants.
+
+3
+00:00:08,350 --> 00:00:12,358
+Then it writes the script and renders the video, in English and Arabic.
+
+4
+00:00:13,050 --> 00:00:18,313
+It posts to TikTok, Instagram, X, YouTube, LinkedIn and Pinterest.
+
+5
+00:00:19,050 --> 00:00:22,581
+Every comment gets an answer. Every lead gets booked.
+
+6
+00:00:23,250 --> 00:00:27,352
+Pulse7 by Intelsity. Comment DEMO to see it work.

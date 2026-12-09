@@ -18,7 +18,8 @@ import { capabilityFor, ALL_PLATFORMS } from "./providers/capabilities.js";
 import { cancelJob, claimNext, completeJob, deferJob, enqueue, failJob, replayJob } from "./queue.js";
 import { CreateCampaignInput, parseOrThrow } from "./schemas.js";
 import { DEMO_ACCOUNT_IDS, SEED } from "./seed.js";
-import type { AgentKey, Campaign, ConnectedAccount, Job, JobQueue } from "./types.js";
+import type { AgentKey, Brand, Campaign, ConnectedAccount, Job, JobQueue } from "./types.js";
+import { RULES, formatPost } from "./formatting.js";
 import { AGENTS } from "./types.js";
 import { isoNow, slugify, uid } from "./util.js";
 
@@ -368,9 +369,10 @@ export class Engine {
   }
 
   // ------------------------------------------------------------ inbox & CRM
-  inbox(ctx: Ctx, f: { status?: string; platform?: string; campaignId?: string; page?: number }) {
+  inbox(ctx: Ctx, f: { status?: string; platform?: string; campaignId?: string; handle?: string; page?: number }) {
     const repo = this.repo(ctx);
     let rows = repo.find("conversations", {}, { orderBy: "lastMessageAt", desc: true });
+    if (f.handle) rows = rows.filter((c) => c.participantHandle.toLowerCase() === f.handle!.toLowerCase());
     if (f.status) rows = rows.filter((c) => c.status === f.status);
     if (f.platform) rows = rows.filter((c) => c.platform === f.platform);
     if (f.campaignId) rows = rows.filter((c) => c.campaignId === f.campaignId);
@@ -471,7 +473,7 @@ export class Engine {
     };
   }
 
-  updateAccount(ctx: Ctx, id: string, patch: { paused?: boolean; mode?: ConnectedAccount["mode"]; fixtureBehavior?: ConnectedAccount["fixtureBehavior"]; reconnect?: boolean }) {
+  updateAccount(ctx: Ctx, id: string, patch: { paused?: boolean; mode?: ConnectedAccount["mode"]; fixtureBehavior?: ConnectedAccount["fixtureBehavior"]; reconnect?: boolean; config?: Record<string, string> }) {
     requirePerm(ctx, "integrations.write");
     const repo = this.repo(ctx);
     return repo.tx(() => {
@@ -492,6 +494,7 @@ export class Engine {
         }
         upd.mode = patch.mode;
       }
+      if (patch.config) upd.config = { ...(a.config ?? {}), ...patch.config };
       if (patch.reconnect) {
         upd.status = "connected";
         if (a.fixtureBehavior === "auth_expired") upd.fixtureBehavior = "ok";
@@ -499,6 +502,63 @@ export class Engine {
       repo.audit("account.updated", "connected_account", a.id, patch as Record<string, unknown>);
       return publicAccount(repo.update("connected_accounts", a.id, upd));
     });
+  }
+
+  // ------------------------------------------------------------ settings
+  settings(ctx: Ctx) {
+    const repo = this.repo(ctx);
+    const ws = repo.get("workspaces", ctx.workspaceId);
+    const people = repo.find("user_roles").map((r) => ({ userId: r.userId, role: r.role, name: this.store.get("users", r.userId)?.name ?? r.userId }));
+    return {
+      workspace: { id: ws.id, name: ws.name, timezone: ws.timezone, defaultMode: ws.defaultMode, financeApproverUserId: ws.financeApproverUserId ?? null },
+      me: { id: ctx.userId, name: ctx.userName, role: ctx.role, canAdmin: ctx.role === "owner" },
+      people,
+      brands: repo.find("brands", {}, { orderBy: "name" }),
+      accounts: repo.find("connected_accounts", {}, { orderBy: "platform" }).map((a) => ({ ...publicAccount(a), capability: this.deps.ports.social(a).capabilities(a).status })),
+      ports: this.integrations(ctx).ports,
+      flags: { liveAllowed: !!this.opts.allowLive, storeKind: this.store.kind, llmLive: this.deps.ports.llm.live },
+    };
+  }
+
+  updateWorkspace(ctx: Ctx, patch: { defaultMode?: Campaign["mode"]; financeApproverUserId?: string | null; timezone?: string }) {
+    requirePerm(ctx, "workspace.admin");
+    const repo = this.repo(ctx);
+    if (patch.financeApproverUserId && !repo.one("user_roles", { userId: patch.financeApproverUserId })) throw new AppError("validation_failed", "Finance approver must be a member of this workspace");
+    repo.audit("workspace.updated", "workspace", ctx.workspaceId, patch as Record<string, unknown>);
+    return repo.update("workspaces", ctx.workspaceId, patch);
+  }
+
+  updateBrand(ctx: Ctx, id: string, patch: Partial<Pick<Brand, "voice" | "allowedClaims" | "bannedPhrases" | "approvedReplyTopics" | "disclosures" | "landingUrl" | "spendCapMinor">>) {
+    requirePerm(ctx, "campaign.write");
+    const repo = this.repo(ctx);
+    repo.get("brands", id);
+    repo.audit("brand.updated", "brand", id, { fields: Object.keys(patch) });
+    return repo.update("brands", id, patch);
+  }
+
+  /** Ready-to-publish kit: the exact text, title, hashtags and media each platform will receive, plus the Spokecast voiceover script. */
+  assetKit(ctx: Ctx, campaignId: string) {
+    const repo = this.repo(ctx);
+    const campaign = repo.get("campaigns", campaignId);
+    const content = latestContent(repo, campaignId);
+    if (!content) return { campaign, content: null, items: [], spokecast: null, media: [] };
+    const media = currentMedia(repo, content.id);
+    const pubs = repo.find("publications", { campaignId, contentVersionId: content.id });
+    const items = content.channelCopy.map((cc) => {
+      const f = formatPost(cc.platform, cc, campaign, content.disclosures);
+      const account = repo.maybe("connected_accounts", cc.accountId);
+      return {
+        platform: cc.platform, account: account ? publicAccount(account) : null, text: f.text, title: f.title, link: f.link, length: f.length, maxLength: RULES[cc.platform].maxText,
+        hashtags: cc.hashtags.slice(0, RULES[cc.platform].maxHashtags), cta: cc.cta, issues: f.issues, publication: pubs.find((p) => p.accountId === cc.accountId) ?? null,
+      };
+    });
+    let t = 0;
+    const spokecast = {
+      voice: this.deps.ports.tts.name,
+      lines: content.script.map((s, i) => { const line = { n: i + 1, start: t, end: t + s.durationSec, onScreen: s.onScreen, voiceover: s.voiceover, visual: s.visual }; t += s.durationSec; return line; }),
+      totalSec: t,
+    };
+    return { campaign, content, items, spokecast, media };
   }
 
   audit(ctx: Ctx, f: { campaignId?: string; page?: number }) {

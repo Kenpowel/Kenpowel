@@ -39,6 +39,45 @@ export class FfmpegRenderer implements Renderer {
     this.font = fontPath && existsSync(fontPath) ? fontPath : FONT_CANDIDATES.find((f) => existsSync(f)) ?? "";
   }
 
+  /** flite voice name (slt, kal, awb, rms) when ffmpeg was built with libflite; null renders a silent track. */
+  voice: string | null = null;
+
+  async detectVoice(preferred = process.env.PULSE7_VOICE ?? "slt") {
+    if (preferred === "none") return;
+    try {
+      const { stdout } = await run("ffmpeg", ["-hide_banner", "-filters"]);
+      if (/\bflite\b/.test(stdout)) this.voice = preferred;
+    } catch {
+      this.voice = null;
+    }
+  }
+
+  /** Spokecast: one synthesized line per scene, sped up just enough to fit, placed at the scene's start time. */
+  private async voiceTrack(dir: string, scenes: RenderInput["scenes"]): Promise<string> {
+    const parts: { file: string; start: number; dur: number }[] = [];
+    let t = 0;
+    for (const [i, s] of scenes.entries()) {
+      const txt = join(dir, `vo${i}.txt`);
+      writeFileSync(txt, s.voiceover.replace(/[^\p{L}\p{N}\s.,!?'&-]/gu, " "));
+      const wav = join(dir, `vo${i}.wav`);
+      await run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", `flite=textfile='${txt}':voice=${this.voice}`, "-ar", "48000", "-ac", "1", wav], { timeout: 30_000 });
+      const d = Number((await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", wav])).stdout);
+      parts.push({ file: wav, start: t, dur: d });
+      t += s.durationSec;
+    }
+    const total = t;
+    const inputs = parts.flatMap((p) => ["-i", p.file]);
+    const chains = parts.map((p, i) => {
+      const room = Math.max(0.8, scenes[i].durationSec - 0.25);
+      const tempo = Math.min(1.6, Math.max(1, p.dur / room));
+      return `[${i}:a]atempo=${tempo.toFixed(3)},atrim=0:${room.toFixed(2)},adelay=${Math.round(p.start * 1000 + 120)}:all=1[v${i}]`;
+    });
+    const mix = `${parts.map((_, i) => `[v${i}]`).join("")}amix=inputs=${parts.length}:normalize=0,apad,atrim=0:${total},loudnorm=I=-16:TP=-1.5[out]`;
+    const out = join(dir, "spokecast.wav");
+    await run("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...inputs, "-filter_complex", [...chains, mix].join(";"), "-map", "[out]", "-ar", "48000", out], { timeout: 60_000 });
+    return out;
+  }
+
   static async available(): Promise<boolean> {
     try {
       await run("ffmpeg", ["-hide_banner", "-version"]);
@@ -72,15 +111,16 @@ export class FfmpegRenderer implements Renderer {
     });
     const video = join(dir, "short.mp4");
     const thumb = join(dir, "thumbnail.jpg");
+    const voice = this.voice ? await this.voiceTrack(dir, input.scenes) : null;
     await run(
       "ffmpeg",
       [
         "-hide_banner", "-loglevel", "error", "-y",
         "-f", "lavfi", "-i", `gradients=s=1080x1920:c0=${hex(c.primary)}:c1=${hex(c.secondary)}:x0=0:y0=0:x1=1080:y1=1920:d=${total}:r=30:speed=0.008`,
-        "-f", "lavfi", "-i", `anullsrc=channel_layout=stereo:sample_rate=48000`,
+        ...(voice ? ["-i", voice] : ["-f", "lavfi", "-i", `anullsrc=channel_layout=stereo:sample_rate=48000`]),
         "-vf", filters.join(","), "-t", String(total),
         "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-profile:v", "high", "-movflags", "+faststart",
-        "-c:a", "aac", "-b:a", "128k", "-shortest", video,
+        "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-shortest", video,
       ],
       { timeout: 120_000 },
     );
@@ -98,7 +138,7 @@ export class FfmpegRenderer implements Renderer {
       thumbnail: { url: th.url, mime: "image/jpeg", bytes: th.bytes, width: 1080, height: 1920 },
       storyboard: { url: sb.url, mime: "image/svg+xml" },
       subtitles,
-      renderer: `ffmpeg (${this.font ? this.font.split("/").pop() : "default font"})`,
+      renderer: `ffmpeg (${this.font ? this.font.split("/").pop() : "default font"})${voice ? ` + Spokecast voice (flite ${this.voice})` : ""}`,
     };
   }
 }

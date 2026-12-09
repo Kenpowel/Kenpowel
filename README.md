@@ -12,6 +12,23 @@
 | 06 | Analytics | Metric snapshots with missing data flagged, campaign report, experiment proposal |
 | 07 | Monetization | Deduplicated lead, opportunity, meeting, finance-gated payment link |
 
+## Links
+
+| What | Where |
+|---|---|
+| Website (marketing site) | https://claude.ai/artifact/5hqCsaPjifyUmRerwLC4mw · source `site/index.html` |
+| Admin product (browser demo) | https://claude.ai/artifact/4aeZtjij9S3p5PhC6zsD2t · built from `src/web` |
+| Local server | http://localhost:3456 after `npm run dev` |
+| Admin sign-in | Layla Haddad · owner (operator: Omar Farouk) |
+
+Inside the product: **Customer view** (a follower on a phone, driven by the real engine, plus the client results portal), **Publishing kit** (exact caption, title, hashtags and media per platform, with the Spokecast voiceover script) and **Your settings** (links, roles, workspace defaults, brand rules, accounts, services).
+
+## Launch kit (social assets)
+
+`node marketing/render/render.mjs` renders the Pulse7 promo with a synthesized Spokecast voiceover and soft music bed in four sizes: 9:16 (TikTok, Reels, Shorts), 1:1 (LinkedIn, X, feed), 2:3 (Pinterest), 16:9 (YouTube, LinkedIn). Output goes to `marketing/kit/`: MP4s, thumbnails, GIF previews, SRT subtitles, voiceover WAV, per-platform captions and `PUBLISH-KIT.md`. Video files are git-ignored; re-render them any time (about 4 minutes). The voice is flite, a free synthetic voice: swap in a brand voice before a paid launch.
+
+The server renderer uses the same flite voice for campaign videos when FFmpeg includes it (`PULSE7_VOICE=slt|kal|awb|rms|none`).
+
 ## Quick start
 
 Requires Node 22.13+ and FFmpeg (optional: without it the renderer falls back to SVG previews).
@@ -25,7 +42,7 @@ npm run dev          # builds, migrates, seeds, then starts web + worker + sched
 Other commands:
 
 ```bash
-npm test             # 50 acceptance, platform and server tests (memory store, SQLite, HTTP, signed webhooks)
+npm test             # 55 acceptance, platform, product and server tests (memory store, SQLite, HTTP, signed webhooks)
 npm run typecheck
 npm run e2e          # headless browser run against a running server: demo, replay, every page, phone widths
 npm run build:static # single-file browser demo (dist/static/pulse7.html), the engine runs in-page

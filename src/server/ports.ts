@@ -37,7 +37,13 @@ class UnsupportedAdapter implements SocialAdapter {
 export async function serverPorts(store: Store): Promise<Ports> {
   const storage = new LocalStorage(join(config.mediaDir, ".."));
   const ffmpegOk = config.renderer === "ffmpeg" && (await FfmpegRenderer.available());
-  const renderer = config.remoteRenderUrl ? new RemoteRenderer(config.remoteRenderUrl) : ffmpegOk ? new FfmpegRenderer(storage, join(config.mediaDir, "..", "render-tmp"), config.fontPath) : new SvgPreviewRenderer(storage);
+  let renderer: Ports["renderer"];
+  if (config.remoteRenderUrl) renderer = new RemoteRenderer(config.remoteRenderUrl);
+  else if (ffmpegOk) {
+    const r = new FfmpegRenderer(storage, join(config.mediaDir, "..", "render-tmp"), config.fontPath);
+    await r.detectVoice();
+    renderer = r;
+  } else renderer = new SvgPreviewRenderer(storage);
   const token = (a: ConnectedAccount) => {
     if (!a.tokenCiphertext) throw new ProviderError("Account has no stored credentials", false);
     return decryptSecret(a.tokenCiphertext);
@@ -53,7 +59,9 @@ export async function serverPorts(store: Store): Promise<Ports> {
   const unsupported = new UnsupportedAdapter();
   return {
     llm: config.useAnthropic ? new AnthropicLLM(config.anthropicModel) : new FixtureLLM(),
-    tts: new FixtureTTS(),
+    tts: renderer instanceof FfmpegRenderer && renderer.voice
+      ? { name: `flite ${renderer.voice} (synthetic Spokecast voice)`, synthesize: async (i) => ({ url: null, durationSec: Math.max(2, Math.round(i.text.split(/\s+/).length / 2.6)), license: "flite voices: free for commercial use (CMU license); swap for a brand voice" }) }
+      : new FixtureTTS(),
     renderer,
     storage,
     sourceFeed: new FixtureSourceFeed(),

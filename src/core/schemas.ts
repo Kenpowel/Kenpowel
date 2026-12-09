@@ -86,6 +86,17 @@ export const AccountUpdateInput = z.object({
   mode: z.enum(["fixture", "dry_run", "live"]).optional(),
   fixtureBehavior: z.enum(["ok", "fail", "timeout_once", "rate_limit_once", "auth_expired"]).optional(),
   reconnect: z.boolean().optional(),
+  config: z.record(z.string().max(40), z.string().max(200)).optional(),
+});
+export const WorkspaceUpdateInput = z.object({ defaultMode: mode.optional(), financeApproverUserId: z.string().nullable().optional(), timezone: z.string().min(3).max(60).optional() });
+export const BrandUpdateInput = z.object({
+  voice: z.string().min(5).max(600).optional(),
+  allowedClaims: z.array(z.string().min(3).max(300)).max(30).optional(),
+  bannedPhrases: z.array(z.string().min(1).max(80)).max(50).optional(),
+  approvedReplyTopics: z.array(z.enum(["demo_request", "purchase_intent", "question", "praise", "general"])).max(10).optional(),
+  disclosures: z.array(z.string().min(3).max(200)).max(5).optional(),
+  landingUrl: z.string().url().optional(),
+  spendCapMinor: z.number().int().min(0).max(100_000_000).optional(),
 });
 export const CampaignUpdateInput = z.object({ paused: z.boolean().optional(), archived: z.boolean().optional(), mode: mode.optional(), pauseAtApproval: z.boolean().optional() });
 export const ExperimentDecisionInput = z.object({ decision: z.enum(["accepted", "rejected"]) });

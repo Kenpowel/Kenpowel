@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { LiveFlow } from "../live.js";
 import type { Me, OverviewData } from "../types.js";
 import { AGENT_ICON, DemoTag, Empty, ErrorNote, Icon, Loading, MoneyList, Stat, Status, ago, fmtDur, useAction, useApi } from "../ui.js";
 
@@ -35,6 +36,11 @@ export function OverviewPage({ me }: { me: Me | null }) {
         <Stat k="Qualified leads" v={k.qualifiedLeads} icon="users" />
         <Stat k="Booked meetings" v={k.bookedMeetings} icon="calendar" />
         <Stat k="Attributed pipeline" v={<MoneyList items={k.pipeline} empty="0" />} icon="coins" hint="Open opportunity value from social leads, per currency. Collected revenue is shown separately in CRM." />
+      </section>
+
+      <section className="glass flowcard" aria-label="Live pipeline">
+        <div className="card-h"><h2>Live pipeline</h2><span className="livebadge">{k.activeJobs ? `${k.activeJobs} jobs running` : "Agents listening"}</span></div>
+        <LiveFlow agents={data.agents.map((a) => ({ key: a.key, name: a.name, color: a.color, active: a.active }))} />
       </section>
 
       <section aria-label="Agents">

@@ -17,4 +17,6 @@ export type IntegrationsData = R<"integrations">;
 export type DemoData = R<"demoStatus">;
 export type ReplayData = R<"replayDemo">;
 export type Brands = R<"brands">;
+export type SettingsData = R<"settings">;
+export type KitData = R<"assetKit">;
 export type * from "../core/types.js";

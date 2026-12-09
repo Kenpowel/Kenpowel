@@ -6,6 +6,10 @@ import { createBrowserTransport } from "./local-runtime.js";
 import { AnalyticsPage, CalendarPage, IntegrationsPage, JobsPage, ResearchPage } from "./pages/analytics.js";
 import { CampaignsPage, WorkflowPage } from "./pages/campaigns.js";
 import { DemoPage } from "./pages/demo.js";
+import { AssetsPage } from "./pages/assets.js";
+import { CustomerPage } from "./pages/customer.js";
+import { SettingsPage } from "./pages/settings.js";
+import { NeuronField } from "./live.js";
 import { CrmPage, InboxPage } from "./pages/inbox.js";
 import { OverviewPage } from "./pages/overview.js";
 import { ApprovalsPage, StudioPage } from "./pages/studio.js";
@@ -28,7 +32,10 @@ const NAV: { id: string; label: string; icon: IconName }[] = [
   { id: "crm", label: "CRM", icon: "users" },
   { id: "integrations", label: "Integrations", icon: "plug" },
   { id: "jobs", label: "Operations", icon: "queue" },
+  { id: "customer", label: "Customer view", icon: "phone" },
+  { id: "assets", label: "Publishing kit", icon: "rocket" },
   { id: "demo", label: "Demo", icon: "play" },
+  { id: "settings", label: "Your settings", icon: "gear" },
 ];
 
 function useHash() {
@@ -50,7 +57,7 @@ function useTheme() {
     else delete document.documentElement.dataset.theme;
     try { if (theme) localStorage.setItem("pulse7-theme", theme); } catch { /* ignore */ }
   }, [theme]);
-  const dark = theme ? theme === "dark" : !matchMedia("(prefers-color-scheme: light)").matches;
+  const dark = theme !== "light"; // dark is the default look
   return { dark, toggle: () => setTheme(dark ? "light" : "dark") };
 }
 
@@ -185,12 +192,16 @@ function Shell() {
       case "integrations": return <IntegrationsPage />;
       case "jobs": return <JobsPage />;
       case "demo": return <DemoPage />;
+      case "customer": return <CustomerPage />;
+      case "assets": return <AssetsPage campaignId={a1} />;
+      case "settings": return <SettingsPage />;
       default: return <OverviewPage me={me.data} />;
     }
   })();
   const current = page === "workflow" ? "campaigns" : page || "overview";
   return (
     <div className="shell">
+      <NeuronField />
       <nav className="rail" aria-label="Main">
         <div className="logo" aria-hidden="true">P7</div>
         <div className="rail-inner">
