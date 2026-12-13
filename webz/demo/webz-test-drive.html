@@ -1,335 +1,624 @@
 <title>WEBZ Test Drive</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a product console you can drive end to end
-   IDEA the WEBZ factory floor: leads move along a production line from FIND to PORTAL
-   PICTURE the generated customer website, live in a device frame, changing as you act
-   COLOUR white / deep navy ground, ink, WEBZ indigo leads, cyan supports, green for money
+/* VOICE occasion for the website, work for admin: one dark WEBZ world
+   IDEA a living neural network that discovers, designs and delivers websites
+   PICTURE full-bleed 3D neuron cloud with travelling pulses; a five-scene intro reel; the generated site in a device
+   COLOUR night #060914, ink #e8ecf8, WEBZ indigo #6366f1 leads, cyan #22d3ee supports, green for money
    TYPE Space Grotesk + Inter
-   LAYOUT laptop: line strip on top, leads left, device + controls right, Command band below; phone: line, device, controls, leads */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d1a);--ink:light-dark(#0b1020,#e8ecf6);--muted:light-dark(#566079,#9aa3b8);--line:light-dark(rgba(12,18,38,.1),rgba(255,255,255,.1));--glass:light-dark(rgba(255,255,255,.72),rgba(22,28,48,.7));--tint:light-dark(#f3f4ff,#141a33);--p:#4f46e5;--p2:#0891b2;--ok:light-dark(#047857,#34d399);--warn:light-dark(#b45309,#fbbf24);--bad:light-dark(#b91c1c,#f87171)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   LAYOUT laptop: top nav, hero title left over the 3D field; phone: bottom tab bar with More sheet, title over the field */
+:root{color-scheme:dark;--bg:#060914;--bg2:#0b1022;--ink:#e8ecf8;--muted:#8f9bb8;--line:rgba(255,255,255,.09);--glass:rgba(16,22,44,.62);--tint:rgba(99,102,241,.1);--p:#6366f1;--p2:#22d3ee;--m:#e879f9;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 520px at 90% -10%,color-mix(in srgb,var(--p) 18%,transparent),transparent 65%),radial-gradient(700px 460px at -10% 100%,color-mix(in srgb,var(--p2) 14%,transparent),transparent 60%)}
-.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
-h1{font-size:clamp(30px,4.4vw,46px)}
-h2{font-size:22px}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+#bg{position:fixed;inset:0;z-index:-1;width:100%;height:100%;opacity:.55;pointer-events:none}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.06;margin:0}
+h2{font-size:clamp(26px,3.4vw,40px)}
 h3{font-size:16px}
 p{margin:0}
 .muted{color:var(--muted)}
-.head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
-.head p{max-width:62ch;margin-top:8px}
-.btn{font:600 14px Inter,sans-serif;border:0;border-radius:999px;padding:11px 18px;background:var(--p);color:#fff;cursor:pointer;min-height:44px}
-.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(1px)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.ok{background:#059669}.btn.bad{background:#dc2626}
+.band{padding-block:clamp(28px,5vw,72px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{font:600 14px Inter,sans-serif;border:0;border-radius:999px;padding:11px 20px;background:linear-gradient(135deg,var(--p),#4338ca);color:#fff;cursor:pointer;min-height:44px;box-shadow:0 6px 22px -8px var(--p);white-space:nowrap}
+.btn:hover{filter:brightness(1.15)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);box-shadow:none;color:var(--ink)}
+.btn.ok{background:linear-gradient(135deg,#10b981,#047857);box-shadow:0 6px 22px -8px #10b981}
+.btn.bad{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:none}
 .btn.sm{padding:7px 13px;min-height:36px;font-size:13px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.panel{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
-.line{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:20px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.panel{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px}
+.pane{padding:18px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.18);color:#a5b4fc;white-space:nowrap}
+.pill.ok{background:rgba(52,211,153,.15);color:var(--ok)}.pill.warn{background:rgba(251,191,36,.15);color:var(--warn)}.pill.bad{background:rgba(248,113,113,.15);color:var(--bad)}
+input,select,textarea{font:16px Inter,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink)}
+select option{background:var(--bg2)}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.help{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(34,211,238,.1),rgba(99,102,241,.06));border:1px solid rgba(34,211,238,.25);margin-bottom:16px;font-size:14px}
+.help b{color:var(--p2);white-space:nowrap}
+/* top nav */
+.top{position:sticky;top:0;z-index:30;background:rgba(6,9,20,.7);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;height:62px;padding-inline:max(4vw,16px)}
+.logo{font:800 22px "Space Grotesk",Inter,sans-serif;letter-spacing:-.04em;display:flex;align-items:center;gap:8px;cursor:pointer;background:none;border:0;color:var(--ink)}
+.logo span{background:linear-gradient(135deg,#a5b4fc,var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:4px}
+.links button{background:none;border:0;color:var(--muted);font:600 14px Inter;padding:9px 14px;border-radius:999px;cursor:pointer}
+.links button.on,.links button:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+/* 3D icon tiles */
+.ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.25),0 6px 14px -6px var(--c2);transition:transform .2s,box-shadow .2s}
+.ico svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.on>.ico,.ico.on{transform:translateY(-4px) scale(1.06);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.25),0 10px 22px -4px var(--c1),0 0 18px var(--c1)}
+.tabbar{display:none}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);display:flex;align-items:flex-end}
+.sheet .box{width:100%;max-height:80vh;overflow:auto;background:var(--bg2);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:12px 0 8px;font-size:13px;color:var(--muted);font-family:Inter;font-weight:600}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sgrid button{display:grid;justify-items:center;gap:6px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:12px 6px;color:var(--ink);font:500 12px Inter;cursor:pointer;text-align:center}
+/* hero */
+.hero{position:relative;min-height:min(92svh,860px);display:grid;align-items:center;overflow:hidden;margin-top:-62px;padding-top:62px}
+#hero3d{position:absolute;inset:0}
+#hero3d canvas{display:block;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(6,9,20,.85),transparent 60%),linear-gradient(0deg,var(--bg),transparent 30%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-inline:max(4vw,16px)}
+.hero h1{font-size:clamp(40px,7.4vw,96px);max-width:11ch;text-shadow:0 1px 0 #4338ca,0 2px 0 #3730a3,0 3px 0 #312e81,0 12px 30px rgba(99,102,241,.45)}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#a5b4fc,var(--p2),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.hero p{font-size:clamp(17px,1.6vw,20px);color:#c7cfe4;max-width:50ch;margin:20px 0 28px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.chipline{display:flex;gap:8px;flex-wrap:wrap;margin-top:30px}
+.chipline span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{padding:18px}
+.stat b{display:block;font:700 clamp(26px,3.4vw,40px) "Space Grotesk",Inter,sans-serif;background:linear-gradient(135deg,#fff,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.stat span{color:var(--muted);font-size:13px}
+.tag{font-size:12px;color:var(--warn);margin-top:8px}
+/* reel */
+.reel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:22px}
+.stage{position:relative;height:380px;perspective:900px;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 40%,rgba(99,102,241,.25),transparent 60%),var(--bg2);border:1px solid var(--line)}
+.scene{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:rotateY(-25deg) translateZ(-120px);transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.scene.on{opacity:1;transform:none}
+.segs{display:flex;gap:6px;margin:14px 0}
+.segs i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative;cursor:pointer}
+.segs i b{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--p),var(--p2))}
+.cap h3{font-size:clamp(24px,2.6vw,32px);margin:8px 0}
+.cap p{color:#c7cfe4;font-size:16px}
+.sk{position:relative;transform-style:preserve-3d;transform:rotateX(18deg)}
+.grid9{display:grid;grid-template-columns:repeat(6,36px);gap:6px}
+.grid9 i{height:36px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.pin{position:absolute;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c,var(--p2));box-shadow:0 0 18px var(--c,var(--p2))}
+.on .pin{animation:drop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes drop{from{opacity:0;translate:0 -80px}to{opacity:1;translate:0 0}}
+.radar{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px;border-radius:50%;border:1px solid rgba(34,211,238,.4)}
+.on .radar{animation:ping 2s ease-out infinite}
+@keyframes ping{from{transform:scale(.2);opacity:1}to{transform:scale(1.2);opacity:0}}
+.browser{width:300px;border-radius:14px;background:#0f1530;border:1px solid var(--line);padding:10px;transform-style:preserve-3d;transform:rotateX(14deg) rotateY(-14deg)}
+.blk{height:var(--h);border-radius:8px;margin-top:8px;background:linear-gradient(135deg,var(--c1,#6366f1),var(--c2,#22d3ee))}
+.on .blk{animation:fly .7s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes fly{from{opacity:0;transform:translateZ(260px) rotateX(70deg)}to{opacity:1;transform:none}}
+.mail{width:220px;padding:14px;border-radius:14px;background:#11183a;border:1px solid var(--line);font-size:12px}
+.on .mail{animation:send 2.6s cubic-bezier(.5,0,.2,1) infinite}
+@keyframes send{0%{transform:translate(-90px,40px) rotateY(30deg) scale(.8);opacity:0}25%{opacity:1;transform:none}70%{transform:translate(60px,-40px) rotateZ(-6deg) scale(.7);opacity:1}100%{transform:translate(160px,-90px) scale(.3);opacity:0}}
+.inbox{position:absolute;right:16%;top:22%;width:64px;height:48px;border-radius:10px;border:2px solid var(--p2);box-shadow:0 0 22px rgba(34,211,238,.5)}
+.ccard{width:240px;height:150px;border-radius:16px;padding:18px;color:#fff;background:linear-gradient(135deg,#6366f1,#e879f9);box-shadow:0 30px 60px -20px #6366f1;font:600 14px "Space Grotesk",Inter,sans-serif}
+.on .ccard{animation:flip 2.4s ease-in-out infinite alternate}
+@keyframes flip{from{transform:rotateY(-35deg) rotateX(10deg)}to{transform:rotateY(25deg) rotateX(-6deg)}}
+.rcpt{position:absolute;right:12%;bottom:16%;padding:10px 14px;border-radius:12px;background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.5);color:var(--ok);font-weight:700}
+.on .rcpt{animation:pop .5s .8s both}
+@keyframes pop{from{opacity:0;transform:scale(.4) translateY(20px)}to{opacity:1;transform:none}}
+.up{display:flex;align-items:flex-end;gap:5px;height:90px}
+.up i{width:12px;border-radius:3px;background:linear-gradient(0deg,#10b981,#34d399)}
+.on .up i{animation:grow .6s both}
+@keyframes grow{from{height:0}}
+/* features + pricing */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
+.tilt{transition:transform .15s ease-out;transform-style:preserve-3d;will-change:transform}
+.fcard{padding:20px}
+.fcard .ico{margin-bottom:12px}
+.fcard p{color:var(--muted);font-size:14px;margin-top:6px}
+.prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.price{padding:22px;display:flex;flex-direction:column;gap:10px}
+.price.hot{border-color:rgba(99,102,241,.7);box-shadow:0 0 0 1px rgba(99,102,241,.5),0 20px 60px -30px var(--p)}
+.price b{font:700 34px "Space Grotesk",Inter,sans-serif;white-space:nowrap}
+.price ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px;color:#c7cfe4;flex:1}
+.price li::before{content:"✓ ";color:var(--ok);font-weight:700}
+.addons{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:14px}
+.addons div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);font-size:14px}
+.signup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{font-weight:600;cursor:pointer}
+.faq p{color:var(--muted);margin-top:8px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+/* test drive */
+.line{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
 .st{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);position:relative}
-.st b{font:700 24px "Space Grotesk",sans-serif;display:block}
+.st b{font:700 24px "Space Grotesk",Inter,sans-serif;display:block}
 .st span{font-size:13px;color:var(--muted)}
-.st.on{border-color:var(--p);box-shadow:0 0 0 1px var(--p) inset}
-.st::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px}
-.st:last-child::after{content:none}
+.st.on{border-color:var(--p);box-shadow:0 0 0 1px var(--p) inset,0 0 24px -6px var(--p)}
 .main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
-.leads{padding:14px;display:grid;gap:8px}
+.leads{padding:14px;display:grid;gap:6px}
 .lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-radius:12px;border:1px solid transparent;cursor:pointer;background:none;color:inherit;text-align:left;font:inherit;width:100%}
 .lead:hover{background:var(--tint)}
 .lead.sel{border-color:var(--p);background:var(--tint)}
 .lead .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lead .m{font-size:13px;color:var(--muted);grid-column:1}
-.lead .sc{grid-row:1/3;grid-column:2;align-self:center;font:700 18px "Space Grotesk";text-align:right}
-.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--p) 14%,transparent);color:var(--p);white-space:nowrap}
-.pill.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
-.pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
-.pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
-.add{border-top:1px solid var(--line);padding-top:12px;margin-top:4px;display:grid;gap:8px}
-input,select,textarea{font:16px Inter,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-textarea{min-height:90px;font-size:14px}
-label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.lead .m{font-size:13px;color:var(--muted)}
+.lead .sc{grid-row:1/3;grid-column:2;align-self:center;font:700 18px "Space Grotesk",Inter,sans-serif}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;color:var(--ink);font:600 13px Inter;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px}
 .seg button.on{background:var(--p);color:#fff}
-.device{border-radius:20px;border:1px solid var(--line);background:#0b1020;padding:10px;margin-inline:auto;transition:max-width .3s}
+.device{border-radius:20px;border:1px solid var(--line);background:#02040b;padding:10px;margin-inline:auto;transition:max-width .35s;box-shadow:0 30px 80px -40px var(--p)}
 .device.phone{max-width:400px;border-radius:34px;padding:12px}
-.chrome{display:flex;gap:8px;align-items:center;padding:2px 6px 9px;color:#cbd5e1;font-size:12px}
-.chrome i{width:9px;height:9px;border-radius:50%;background:#334155;display:inline-block}
-.url{flex:1;background:#1e293b;border-radius:8px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.screen{height:min(560px,70vh);overflow:auto;border-radius:12px;background:#fff;position:relative}
+.chrome{display:flex;gap:8px;align-items:center;padding:2px 6px 9px;color:#94a3b8;font-size:12px}
+.chrome i{width:9px;height:9px;border-radius:50%;background:#334155}
+.url{flex:1;background:#111a33;border-radius:8px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen{height:min(540px,68vh);overflow:auto;border-radius:12px;background:#fff;position:relative}
 .device.phone .screen{border-radius:22px}
 .empty{height:100%;display:grid;place-items:center;text-align:center;padding:24px;color:#475569;font-size:15px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0 10px}
-.tabs button{flex:none;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 14px Inter;padding:9px 14px;border-radius:12px;cursor:pointer;white-space:nowrap;min-height:40px}
-.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pane{padding:18px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 14px Inter;padding:9px 14px;border-radius:12px;cursor:pointer;min-height:40px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
 .checks{display:grid;gap:6px;margin:10px 0}
 .chk{display:flex;gap:8px;align-items:baseline;font-size:14px}
 .chk b{width:18px;flex:none}
-.msg{white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,monospace;background:var(--tint);border-radius:12px;padding:14px;max-height:340px;overflow:auto;overflow-wrap:anywhere}
+.msg{white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:14px;max-height:320px;overflow:auto;overflow-wrap:anywhere}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.plan{border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:var(--bg);color:inherit;text-align:left;font:inherit}
+.plan{border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;background:rgba(255,255,255,.02);color:inherit;text-align:left;font:inherit}
 .plan.on{border-color:var(--p);box-shadow:0 0 0 1px var(--p) inset}
-.plan b{font:700 20px "Space Grotesk";display:block;margin-top:4px;white-space:nowrap}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:14px 0}
+.plan b{font:700 20px "Space Grotesk",Inter,sans-serif;display:block;margin-top:4px;white-space:nowrap}
+/* admin + customer */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:16px}
 .kpi{padding:14px}
 .kpi span{font-size:13px;color:var(--muted)}
-.kpi b{display:block;font:700 clamp(22px,2.6vw,28px) "Space Grotesk";white-space:nowrap}
-.cmd{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
-.log{max-height:330px;overflow:auto;font-size:13px}
+.kpi b{display:block;font:700 clamp(22px,2.4vw,28px) "Space Grotesk",Inter,sans-serif;white-space:nowrap}
+.admin{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
+.side{padding:10px;position:sticky;top:76px}
+.side button{display:flex;gap:10px;align-items:center;width:100%;padding:7px 8px;border-radius:12px;border:0;background:none;color:var(--ink);font:500 14px Inter;cursor:pointer;text-align:left}
+.side button.on{background:rgba(99,102,241,.14)}
+.side .ico{width:28px;height:28px;border-radius:9px}.side .ico svg{width:15px;height:15px}
+.chips{display:none;gap:6px;overflow-x:auto;margin-bottom:12px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 13px Inter;padding:8px 12px;border-radius:999px}
+.chips button.on{background:var(--p);border-color:var(--p)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;font-weight:600}
+.log{max-height:360px;overflow:auto;font-size:13px}
 .log div{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
 .log time{color:var(--muted);font-variant-numeric:tabular-nums}
-.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.out{display:grid;gap:6px;margin-top:12px;font-size:14px}
-.out div{display:flex;justify-content:space-between;gap:10px}
-.out div:last-child{font-weight:700;border-top:1px solid var(--line);padding-top:6px}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.task input{width:22px;height:22px;accent-color:var(--p)}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw small{display:block;color:var(--muted);font-size:13px}
+.tog{position:relative;width:48px;height:28px;flex:none}
+.tog input{opacity:0;position:absolute;inset:0;cursor:pointer;z-index:1}
+.tog i{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.12);transition:.2s}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.tog input:checked+i{background:var(--p)}
+.tog input:checked+i::after{transform:translateX(20px)}
+.ptable input{padding:7px 9px;font-size:15px}
+.savebar{position:sticky;bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;margin-top:16px;z-index:5}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;box-shadow:0 0 12px currentColor}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;z-index:60}
 .toast.on{opacity:1}
 .note{font-size:13px;color:var(--muted);margin-top:8px}
-.switch{display:flex;gap:8px;align-items:center;font-size:14px}
-.switch input{width:auto}
-@media(max-width:900px){.main,.cmd{grid-template-columns:minmax(0,1fr)}.leads{order:3}}
-@media(max-width:640px){.line{grid-template-columns:repeat(3,minmax(0,1fr))}.st:nth-child(3)::after{content:none}.calc{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+@media(max-width:1000px){.prices{grid-template-columns:repeat(2,minmax(0,1fr))}.main,.cgrid,.admin,.reel,.signup{grid-template-columns:minmax(0,1fr)}.side{display:none}.chips{display:flex}.leads{order:3}}
+@media(max-width:760px){.links,.top .btn{display:none}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(8,12,28,.9);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.tabbar button{display:grid;justify-items:center;gap:4px;background:none;border:0;color:var(--muted);font:600 11px Inter;cursor:pointer;flex:1}
+.tabbar button.on{color:var(--ink)}
+body{padding-bottom:84px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.line{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{height:320px}.hero{min-height:88svh}}
+@media(max-width:520px){.prices{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:7px 4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
-<section class="band">
-  <div class="head">
-    <div><h1>WEBZ test drive</h1>
-    <p class="muted">The real WEBZ pipeline running in your browser: find a business, build its website, prepare the outreach, take payment, publish, then edit it as the customer. Payments and sending are simulated; nothing leaves this page.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cycle">Run autopilot cycle</button><button class="btn ghost" id="reset">Reset</button></div>
+<canvas id="bg"></canvas>
+<header class="top"><div class="wrap">
+  <button class="logo" data-go="website"><span>WEBZ</span>™</button>
+  <nav class="links" id="links"></nav>
+  <button class="btn sm" data-scroll="signup">Get my website</button>
+</div></header>
+
+<main>
+<!-- ============ WEBSITE ============ -->
+<section class="view" id="v-website">
+  <div class="hero">
+    <div id="hero3d"></div>
+    <div class="wrap">
+      <span class="pill">AI Website Factory · Powered by Intelsity AIXO™</span>
+      <h1 style="margin-top:18px" id="heroTitle">Discover. Design. <em>Deliver.</em></h1>
+      <p id="heroSub">WEBZ finds businesses that need a website, designs one with AI, sends the preview, takes payment and keeps it hosted. Automatically, around the clock.</p>
+      <div class="cta"><button class="btn" data-scroll="reel">▶ Watch how it works</button><button class="btn ghost" data-go="drive">Try the test drive</button></div>
+      <div class="chipline"><span>Mobile-ready sites</span><span>SSL + managed hosting</span><span>WhatsApp built in</span><span>Edit by voice or text</span></div>
+    </div>
   </div>
-  <div class="line" id="line"></div>
+
+  <div class="band" style="padding-top:0"><div class="wrap">
+    <div class="stats" id="stats"></div>
+    <p class="tag">Live numbers from this demo's pipeline. Demo data, not real customers.</p>
+  </div></div>
+
+  <div class="band" id="reel"><div class="wrap">
+    <h2>From no website to live in five steps</h2>
+    <div class="reel">
+      <div class="stage" id="stage">
+        <div class="scene"><div class="sk"><div class="radar"></div><div class="grid9" id="g9"></div>
+          <div class="pin" style="left:30px;top:20px;animation-delay:.2s"></div><div class="pin" style="left:140px;top:60px;--c:#e879f9;animation-delay:.5s"></div><div class="pin" style="left:90px;top:110px;--c:#34d399;animation-delay:.8s"></div><div class="pin" style="left:200px;top:10px;animation-delay:1.1s"></div></div></div>
+        <div class="scene"><div class="browser"><div style="display:flex;gap:5px"><i style="width:8px;height:8px;border-radius:50%;background:#f87171"></i><i style="width:8px;height:8px;border-radius:50%;background:#fbbf24"></i><i style="width:8px;height:8px;border-radius:50%;background:#34d399"></i></div>
+          <div class="blk" style="--h:18px;width:50%;animation-delay:.1s"></div><div class="blk" style="--h:70px;animation-delay:.35s;--c1:#4338ca;--c2:#6366f1"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div class="blk" style="--h:50px;animation-delay:.6s;--c1:#0e7490;--c2:#22d3ee"></div><div class="blk" style="--h:50px;animation-delay:.75s;--c1:#0e7490;--c2:#22d3ee"></div><div class="blk" style="--h:50px;animation-delay:.9s;--c1:#0e7490;--c2:#22d3ee"></div></div>
+          <div class="blk" style="--h:26px;width:40%;animation-delay:1.1s;--c1:#e879f9;--c2:#a855f7"></div></div></div>
+        <div class="scene"><div class="inbox"></div><div class="mail"><b style="font-size:13px">Saffron Grill House: we designed a website for you</b><p class="muted" style="margin-top:6px">Free preview → webz/p/saffron-grill…</p></div></div>
+        <div class="scene"><div class="ccard">WEBZ START<br><span style="font-size:26px;display:block;margin:24px 0 6px">AED 500</span>+ AED 100 / month</div><div class="rcpt">✓ Paid</div></div>
+        <div class="scene"><div style="text-align:center"><div style="font:700 44px 'Space Grotesk',sans-serif;color:var(--ok);text-shadow:0 0 24px rgba(52,211,153,.6)">🔒 Live</div><p class="muted" style="margin:6px 0 14px">alnoor-dental.ae · SSL · CDN · backups</p>
+          <div class="up" id="upb" style="justify-content:center"></div></div></div>
+      </div>
+      <div>
+        <div class="segs" id="segs"></div>
+        <div class="cap" id="cap"></div>
+        <div style="display:flex;gap:8px;margin-top:18px"><button class="btn sm ghost" id="rPrev">‹ Back</button><button class="btn sm ghost" id="rPlay">Pause</button><button class="btn sm ghost" id="rNext">Next ›</button></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2>Ten products, one autonomous business</h2>
+    <p class="muted" style="margin-top:8px;max-width:60ch">Each part runs on its own and hands the work to the next. The super admin can switch any of them on or off.</p>
+    <div class="feat" id="feat"></div>
+  </div></div>
+
+  <div class="band" id="pricing"><div class="wrap">
+    <h2>Simple pricing</h2>
+    <p class="muted" style="margin-top:8px">One-time website development, then managed hosting every month. Prices in AED.</p>
+    <div class="prices" id="prices"></div>
+    <h3 style="margin-top:28px">Add-ons</h3>
+    <div class="addons" id="addons"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <div class="panel pane" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px">
+      <div><h3>Fast, cheap, secure hosting</h3><p class="muted" style="margin-top:6px">Customer sites are tiny static pages on NVMe servers behind a global CDN, with SSL, daily backups and uptime monitoring.</p></div>
+      <div><h3>AI only when needed</h3><p class="muted" style="margin-top:6px">GPU power is rented on demand for AI images and video, so there are no idle servers to pay for.</p></div>
+      <div><h3>Respectful outreach</h3><p class="muted" style="margin-top:6px">Every message says who we are, has a one-click opt-out that is honoured forever, and stays under a daily limit.</p></div>
+    </div>
+  </div></div>
+
+  <div class="band" id="signup"><div class="wrap signup">
+    <div><h2>Get your website</h2><p class="muted" style="margin-top:10px;max-width:46ch">Tell us about your business. WEBZ builds a free preview in seconds. Approve it, pay online and go live the same day.</p>
+      <div class="faq" style="margin-top:22px">
+        <details><summary>Do I need any technical knowledge?</summary><p>No. You review the design, ask for changes in plain words, and pay online. We handle hosting, SSL, updates and backups.</p></details>
+        <details><summary>Can I use my own domain?</summary><p>Yes. Add it in your customer portal and WEBZ configures DNS and SSL automatically.</p></details>
+        <details><summary>How do I change my website later?</summary><p>Type or say what you want in the portal, for example "add Sunday opening hours". You see a preview first and can undo any change.</p></details>
+        <details><summary>Can I cancel?</summary><p>Yes, any time from the billing page. Your site stays online until the end of the paid month.</p></details>
+      </div></div>
+    <form class="panel pane" id="signupForm" style="display:grid;gap:10px">
+      <div><label for="sName">Business name</label><input id="sName" required placeholder="Blue Wave Physiotherapy"></div>
+      <div class="row2"><div><label for="sCat">Type of business</label><input id="sCat" required placeholder="Physiotherapy"></div><div><label for="sCity">City</label><input id="sCity" required placeholder="Abu Dhabi"></div></div>
+      <div class="row2"><div><label for="sEmail">Email</label><input id="sEmail" type="email" required placeholder="you@business.ae"></div><div><label for="sPlan">Plan</label><select id="sPlan"></select></div></div>
+      <button class="btn" id="signupBtn">Build my free preview</button>
+      <p class="note">Demo: this adds your business to the test drive and builds its preview right away.</p>
+    </form>
+  </div></div>
+
+  <footer class="band"><div class="wrap"><div><b style="color:var(--ink)">WEBZ™ by Intelsity</b><br>Intelsity, Dubai, United Arab Emirates · hello@intelsity.com</div><div>© 2026 Intelsity. Demo build: sample businesses and figures.</div></div></footer>
 </section>
 
-<section class="band" style="padding-top:0">
+<!-- ============ TEST DRIVE ============ -->
+<section class="view band" id="v-drive" hidden><div class="wrap">
+  <div class="bar"><h2>Test drive</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cycle" data-act="cycle">Run autopilot cycle</button><button class="btn ghost" id="reset" data-act="reset">Reset demo</button></div></div>
+  <div class="help"><b>What this does</b><span>Runs the real WEBZ steps on sample businesses: check their website, build a new one, prepare the message, take payment.</span><b>What to do</b><span>Press Run autopilot cycle, then click a business and work through tabs 1 to 3.</span></div>
+  <div class="line" id="line"></div>
   <div class="main">
-    <aside class="panel leads" id="leadsBox">
-      <div class="bar" style="margin:0"><h3>Leads</h3><span class="muted" style="font-size:13px">score · stage</span></div>
+    <aside class="panel leads">
+      <div class="bar" style="margin:0"><h3>Businesses</h3><span class="muted" style="font-size:13px">score</span></div>
       <div id="leads" style="display:grid;gap:4px"></div>
-      <form class="add" id="addForm">
-        <h3>Add a business</h3>
-        <div><label for="fName">Business name</label><input id="fName" required placeholder="e.g. Blue Wave Physiotherapy"></div>
-        <div class="row2">
-          <div><label for="fCat">Category</label><input id="fCat" required placeholder="Physiotherapy"></div>
-          <div><label for="fCity">City</label><input id="fCity" required placeholder="Abu Dhabi"></div>
-        </div>
-        <div class="row2">
-          <div><label for="fRating">Google rating</label><input id="fRating" type="number" step="0.1" min="1" max="5" placeholder="4.6"></div>
-          <div><label for="fReviews">Reviews</label><input id="fReviews" type="number" min="0" placeholder="85"></div>
-        </div>
-        <div><label for="fEmail">Public business email</label><input id="fEmail" type="email" placeholder="info@business.ae"></div>
-        <div><label for="fWeb">Current website</label><select id="fWeb"><option value="none">No website</option><option value="broken">Broken / parked</option><option value="outdated">Outdated</option><option value="modern">Modern (not a fit)</option></select></div>
-        <button class="btn">Add and verify</button>
-      </form>
     </aside>
-
     <div>
-      <div class="bar">
-        <div id="selHead"><h2>Select a lead</h2></div>
-        <div class="seg"><button class="on" data-v="desk">Desktop</button><button data-v="phone">Phone</button></div>
-      </div>
-      <div class="device" id="device">
-        <div class="chrome"><i></i><i></i><i></i><div class="url" id="url">webz preview</div></div>
-        <div class="screen" id="screen"><div class="empty">Pick a lead and press <b>&nbsp;Build website&nbsp;</b> or run an autopilot cycle.</div></div>
-      </div>
-      <div class="tabs" id="tabs"><button data-t="audit" class="on">1 · Audit</button><button data-t="sell">2 · Outreach</button><button data-t="pay">3 · Checkout</button><button data-t="portal">4 · Customer portal</button></div>
+      <div class="bar"><div id="selHead"><h3>Select a business</h3></div><div class="seg" data-dev="dDev"><button class="on" data-v="desk">Desktop</button><button data-v="phone">Phone</button></div></div>
+      <div class="device" id="dDev"><div class="chrome"><i></i><i></i><i></i><div class="url" id="dUrl">webz preview</div></div><div class="screen" id="dScreen"></div></div>
+      <div class="tabs" id="tabs"><button data-t="audit" class="on">1 · Audit</button><button data-t="sell">2 · Outreach</button><button data-t="pay">3 · Checkout</button></div>
       <div class="panel pane" id="pane"></div>
     </div>
   </div>
-</section>
+</div></section>
 
-<section class="band">
-  <div class="head"><div><h2>WEBZ Command</h2><p class="muted">What the Super Admin sees, updating as you work.</p></div>
-    <label class="switch"><input type="checkbox" id="approval" checked> Require approval before sending</label></div>
-  <div class="kpis" id="kpis"></div>
-  <div class="cmd">
-    <div class="panel pane"><h3>AIXO agent activity</h3><div class="log" id="log"></div></div>
-    <div class="panel pane"><h3>Hosting profitability</h3>
-      <div class="calc" style="margin-top:10px">
-        <div><label for="c1">Active hosting customers</label><input id="c1" type="number" value="1000"></div>
-        <div><label for="c2">New websites this month</label><input id="c2" type="number" value="100"></div>
-        <div><label for="c3">Hosting cost / site (AED)</label><input id="c3" type="number" value="10"></div>
-        <div><label for="c4">Acquisition cost / new site (AED)</label><input id="c4" type="number" value="100"></div>
-      </div>
-      <div class="out" id="calcOut"></div>
-      <p class="note">START plan prices. Before tax, payment fees, churn and payroll.</p>
-    </div>
-  </div>
-</section>
+<!-- ============ CUSTOMER ============ -->
+<section class="view band" id="v-customer" hidden><div class="wrap" id="cust"></div></section>
+
+<!-- ============ ADMIN ============ -->
+<section class="view band" id="v-admin" hidden><div class="wrap admin">
+  <aside class="panel side" id="side"></aside>
+  <div><div class="chips" id="chips"></div><div id="adm"></div></div>
+</div></section>
+</main>
+
+<nav class="tabbar" id="tabbar"></nav>
+<div class="sheet" id="sheet" hidden><div class="box" id="sheetBox"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const PLANS={start:{n:'START',setup:500,mo:100,f:'Up to 5 pages, WhatsApp, enquiry form'},pro:{n:'PRO',setup:1000,mo:200,f:'15 pages, bookings, SEO, multilingual'},ai:{n:'AI',setup:1500,mo:350,f:'Chatbot, lead qualification, CRM'},shop:{n:'SHOP',setup:2000,mo:500,f:'Store, cart, payments, orders'}};
-const IND={
- dental:[/dent|orthodont/i,'Dental Clinic',['#0e7490','#ecfeff','#164e63'],['General Dentistry','Teeth Whitening','Orthodontics','Dental Implants','Pediatric Dentistry','Emergency Care'],'Book an appointment'],
- medical:[/clinic|doctor|medical|physio|health/i,'Clinic',['#0f766e','#f0fdfa','#134e4a'],['Consultations','Diagnostics','Preventive Care','Family Medicine','Rehabilitation','Follow-up Care'],'Book a consultation'],
- beauty:[/salon|beauty|spa|barber|nail|hair/i,'Beauty & Wellness',['#be185d','#fdf2f8','#831843'],['Hair Styling','Colour & Highlights','Manicure & Pedicure','Facials','Bridal Packages','Massage'],'Book your visit'],
- restaurant:[/restaurant|cafe|coffee|bakery|food|grill/i,'Restaurant',['#b45309','#fffbeb','#78350f'],['Dine-in','Takeaway','Delivery','Catering','Private Events','Daily Specials'],'Reserve a table'],
- automotive:[/car|auto|garage|tyre|mechanic/i,'Automotive Services',['#1d4ed8','#eff6ff','#1e3a8a'],['Servicing & Maintenance','Diagnostics','Tyres & Alignment','AC Repair','Body & Paint','Recovery'],'Book a service'],
- legal:[/law|legal|advocate/i,'Legal Services',['#334155','#f8fafc','#0f172a'],['Corporate Law','Contracts','Litigation','Real Estate','Family Law','Consultations'],'Request a consultation'],
- fitness:[/gym|fitness|yoga|pilates/i,'Fitness',['#dc2626','#fef2f2','#7f1d1d'],['Personal Training','Group Classes','Nutrition Plans','Yoga','Strength & Conditioning','Memberships'],'Start your free trial'],
- general:[/.*/,'Business',['#0f172a','#f8fafc','#020617'],['Consultation','Professional Services','Customer Support','Custom Solutions','Maintenance','Training'],'Get in touch']};
-const OUTDATED_HTML=`<html><head><title>Golden Scissors Ladies Salon</title><meta name="description" content="Ladies salon in Sharjah offering bridal makeup and keratin treatments since 2009"><meta name="theme-color" content="#9d174d"></head><body><table><tr><td><font>Welcome</font></td></tr></table>...<h1>Golden Scissors Ladies Salon</h1><h2>Bridal makeup</h2><h2>Keratin treatment</h2><a href="mailto:info@goldenscissors.example">Email</a><a href="/contact.html">Contact Us</a> © 2012</body></html>`;
-const SEED=[
- {name:'Al Noor Dental Care',category:'Dental clinic',city:'Dubai',address:'Al Barsha 1, Dubai',phone:'+971 4 555 0101',rating:4.7,reviews:212,email:'info@alnoor-dental.example',status:'none'},
- {name:'Saffron Grill House',category:'Restaurant',city:'Dubai',address:'Karama, Dubai',phone:'+971 4 555 0104',rating:4.4,reviews:530,email:'orders@saffrongrill.example',status:'none'},
- {name:'Golden Scissors Salon',category:'Beauty salon',city:'Sharjah',address:'Al Majaz 2, Sharjah',phone:'+971 6 555 0102',rating:4.5,reviews:98,email:'info@goldenscissors.example',status:'outdated',html:OUTDATED_HTML},
- {name:'Speedline Auto Garage',category:'Car repair',city:'Ajman',address:'Industrial Area 1, Ajman',phone:'+971 6 555 0103',rating:4.2,reviews:64,email:'',form:'speedline-auto.example/contact',status:'broken'},
- {name:'Iron Pulse Fitness',category:'Gym',city:'Abu Dhabi',address:'Khalidiya, Abu Dhabi',phone:'+971 2 555 0105',rating:4.8,reviews:301,email:'team@ironpulse.example',status:'modern'},
- {name:'Hassan & Partners Legal',category:'Law firm',city:'Abu Dhabi',address:'Corniche Road, Abu Dhabi',phone:'+971 2 555 0106',rating:4.1,reviews:22,email:'',status:'none'}];
-const STAGES=[['FIND','discovered'],['BUILD','built'],['SELL','contacted'],['PAY','won'],['LIVE','live'],['PORTAL','edited']];
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const aed=n=>'AED '+Math.round(n).toLocaleString('en-US');
-let S,sel=null,tab='audit',view='desk',plan='start',approval=true;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const now=()=>new Date().toTimeString().slice(0,5);
 
-function industry(c,n){for(const[k,v]of Object.entries(IND))if(k!=='general'&&v[0].test(c+' '+n))return k;return'general'}
-function score(b){return Math.min(100,({none:45,broken:40,outdated:30,modern:0})[b.status]+Math.min(20,Math.round(b.reviews/10))+(b.rating>=4?10:b.rating>=3?5:0)+(b.email?15:0)+(b.form?5:0)+(b.phone?5:0))}
-function audit(b){
- if(b.status==='none')return{reasons:['No website on the Google listing'],signals:{}};
- if(b.status==='broken')return{reasons:['Site did not load (HTTP 503) or is a parked page'],signals:{}};
- if(b.status==='modern')return{reasons:['Mobile-friendly, HTTPS, current copyright: not a prospect'],signals:{}};
- const h=b.html||'';const yr=(h.match(/©\s*(\d{4})/)||[])[1];
- const r=[];if(!/name=["']?viewport/i.test(h))r.push('Not mobile-friendly (no viewport tag)');r.push('No HTTPS');if(yr)r.push('Copyright '+yr);if(/<table/i.test(h))r.push('Table-based layout');if(/<font/i.test(h))r.push('Uses <font> tags');
- return{reasons:r,existing:{title:(h.match(/<title>([^<]*)/)||[])[1],description:(h.match(/name="description" content="([^"]*)/)||[])[1],theme:(h.match(/theme-color" content="(#[0-9a-f]{6})/i)||[])[1]}};
-}
-function newLead(d){const b={id:'b'+Math.random().toString(36).slice(2,8),country:'AE',address:'',phone:'',email:'',form:'',rating:null,reviews:0,...d};b.industry=industry(b.category,b.name);b.score=score(b);b.stage='discovered';b.outreach=[];b.versions=[];b.views=0;return b}
-function spec(b){const i=IND[b.industry],a=audit(b),x=a.existing||{};
- return{name:b.name,headline:x.title||`${i[1]} in ${b.city}, done properly`,sub:`${b.name} serves customers across ${b.city} with dependable, professional ${i[1].toLowerCase()} services.`,
- about:x.description||`${b.name} is a ${i[1].toLowerCase()} based in ${b.city}. We focus on clear communication, fair service and results our customers come back for.${b.rating?` Customers rate us ${b.rating.toFixed(1)} out of 5 on Google.`:''}`,
- services:i[3].slice(),cta:i[4],phone:b.phone,primary:x.theme||i[2][0],surface:i[2][1],ink:i[2][2],
- faq:[['How do I book?','Call or WhatsApp us, or send an enquiry using the form and we will reply promptly.'],['Where are you located?',b.address||`We are based in ${b.city}.`],['What are your opening hours?','Contact us for current opening hours.']]}}
-function siteHTML(b){const s=b.spec,live=b.stage==='live'||b.stage==='edited';
- const css=`:host{--p:${s.primary};--s:${s.surface};--ink:${s.ink};--muted:color-mix(in srgb,var(--ink) 65%,white);--glass:rgba(255,255,255,.66);--line:rgba(15,23,42,.08)}*{box-sizing:border-box;margin:0;padding:0}.sb{container-type:inline-size;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--s);line-height:1.6;min-height:100%}.w{max-width:1040px;margin:0 auto;padding:0 20px}.demo{position:sticky;top:0;z-index:5;background:#0f172a;color:#fff;font-size:13px;text-align:center;padding:9px 14px}.demo b{color:#7dd3fc}header{position:sticky;top:${live?0:38}px;z-index:4;backdrop-filter:blur(12px);background:var(--glass);border-bottom:1px solid var(--line)}header .w{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}.logo{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden}.logo i{width:30px;height:30px;border-radius:9px;background:var(--p);flex:none}nav{display:flex;gap:18px;font-size:14px;opacity:.8}.btn{display:inline-block;background:var(--p);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap;border:0}.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}.hero{position:relative;overflow:hidden;padding:72px 0 56px}.hero:before{content:"";position:absolute;right:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--p) 35%,transparent),transparent 70%)}.badge{display:inline-block;background:var(--glass);border:1px solid var(--line);padding:5px 13px;border-radius:999px;font-size:13px;margin-bottom:18px;position:relative}h1{font-size:clamp(30px,6cqi,54px);line-height:1.05;letter-spacing:-.03em;max-width:16ch;position:relative}.hero p{font-size:18px;color:var(--muted);max-width:52ch;margin:16px 0 26px;position:relative}.ctas{display:flex;gap:10px;flex-wrap:wrap;position:relative}section{padding:56px 0}h2{font-size:clamp(24px,4cqi,34px);letter-spacing:-.02em;margin-bottom:10px}.lead{color:var(--muted);max-width:60ch;margin-bottom:26px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px -20px rgba(15,23,42,.4)}.card h3{font-size:17px;margin-bottom:4px}.card p{color:var(--muted);font-size:14px}.split{display:grid;grid-template-columns:1.1fr .9fr;gap:30px}.hl{display:flex;flex-wrap:wrap;gap:8px;list-style:none}.hl li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:14px}.map{border-radius:18px;min-height:220px;background:linear-gradient(135deg,color-mix(in srgb,var(--p) 18%,#fff),#fff);border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted)}.map b{display:block;color:var(--ink);font-size:16px}details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:8px}summary{font-weight:600;cursor:pointer}details p{margin-top:6px;color:var(--muted)}form{display:grid;gap:10px}input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit;background:#fff}footer{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.wa{position:sticky;bottom:14px;margin:-58px 14px 0 auto;width:50px;height:50px;border-radius:50%;background:#25d366;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.25)}@container (max-width:700px){nav{display:none}.split{grid-template-columns:1fr}.hero{padding:48px 0 40px}header .btn{display:none}}`;
- const html=`<div class="sb">${live?'':`<div class="demo">Free website concept for <strong>${e(s.name)}</strong> by WEBZ, not affiliated with or endorsed by ${e(s.name)}. <b>Make it yours →</b></div>`}
-<header><div class="w"><div class="logo"><i></i>${e(s.name)}</div><nav><span>Services</span><span>About</span><span>FAQ</span><span>Contact</span></nav><span class="btn">${e(s.cta)}</span></div></header>
-<section class="hero"><div class="w"><div class="badge">${b.rating?`★ ${b.rating.toFixed(1)} · ${b.reviews} Google reviews`:e(IND[b.industry][1]+' · '+b.city)}</div><h1>${e(s.headline)}</h1><p>${e(s.sub)}</p><div class="ctas"><span class="btn">${e(s.cta)}</span>${s.phone?`<span class="btn g">Call ${e(s.phone)}</span>`:''}</div></div></section>
-<section><div class="w"><h2>Services</h2><p class="lead">What we can help you with.</p><div class="grid">${s.services.map(x=>`<div class="card"><h3>${e(x)}</h3><p>Professional ${e(x.toLowerCase())} delivered by an experienced local team.</p></div>`).join('')}</div></div></section>
-<section><div class="w split"><div><h2>About ${e(s.name)}</h2><p class="lead">${e(s.about)}</p><ul class="hl"><li>Experienced local team</li><li>Clear, upfront communication</li><li>Convenient location</li>${b.rating>=4?`<li>Rated ${b.rating.toFixed(1)}★ by ${b.reviews} customers</li>`:''}</ul></div><div class="map"><div><b>${e(b.address||b.city)}</b>Google map appears here on the live site</div></div></div></section>
-<section><div class="w"><h2>Frequently asked questions</h2>${s.faq.map(f=>`<details><summary>${e(f[0])}</summary><p>${e(f[1])}</p></details>`).join('')}</div></section>
-<section><div class="w split"><div><h2>${e(s.cta)}</h2><p class="lead">Send us a message and we will get back to you shortly.</p>${b.address?`<p><b>Address:</b> ${e(b.address)}</p>`:''}${s.phone?`<p><b>Phone:</b> ${e(s.phone)}</p>`:''}</div><form class="card" onsubmit="return false"><input placeholder="Your name"><input placeholder="Phone or email"><textarea placeholder="How can we help?"></textarea><span class="btn">Send enquiry</span></form></div></section>
-<footer><div class="w">© ${new Date().getFullYear()} ${e(s.name)}${b.address?' · '+e(b.address):''}${live?' · Website by WEBZ':''}</div></footer>${s.phone?'<div class="wa">WA</div>':''}</div>`;
- return{css,html}}
-function slug(b){return b.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+b.city.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
-function message(b,step){const u=`https://webz.intelsity.com/p/${slug(b)}`;const why={none:'we could not find a website for your business',broken:'your current website did not load properly when we checked it',outdated:'your current website looks like it could use a refresh, for example it is not easy to use on mobile phones'}[b.status];
- return{subject:`${b.name}: we designed a website for you (free preview)`,body:`Hello ${b.name} team,
+// ---------- icons (3D tiles) ----------
+const IP={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',play:'<path d="M7 4l13 8-13 8z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',check:'<path d="M4 12l5 5L20 6"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>',sync:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',book:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',brush:'<path d="M14 4l6 6-9 9H5v-6z"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',cloud:'<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z"/>',dns:'<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',spark:'<path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',handshake:'<path d="M2 12l4-4 4 2 4-2 4 2 4 4-6 6-4-3-4 3z"/>',cmd:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'};
+const COL={globe:['#38bdf8','#2563eb'],play:['#f472b6','#db2777'],user:['#34d399','#059669'],shield:['#a78bfa','#6d28d9'],more:['#94a3b8','#475569'],check:['#4ade80','#16a34a'],chart:['#60a5fa','#4f46e5'],inbox:['#fbbf24','#d97706'],sync:['#22d3ee','#0891b2'],sliders:['#f472b6','#9333ea'],list:['#818cf8','#4338ca'],calc:['#fb923c','#ea580c'],book:['#2dd4bf','#0f766e'],search:['#22d3ee','#0369a1'],brush:['#f472b6','#be185d'],send:['#818cf8','#4f46e5'],cloud:['#38bdf8','#0284c7'],dns:['#a3e635','#4d7c0f'],card:['#34d399','#047857'],spark:['#e879f9','#a21caf'],bag:['#fb7185','#be123c'],handshake:['#fbbf24','#b45309'],cmd:['#a78bfa','#5b21b6'],bolt:['#facc15','#ca8a04']};
+const ico=(k,on='')=>`<span class="ico ${on}" style="--c1:${COL[k][0]};--c2:${COL[k][1]}"><svg viewBox="0 0 24 24">${IP[k]}</svg></span>`;
 
-I'm writing from Intelsity's WEBZ studio in ${b.city}. While looking at local ${b.category.toLowerCase()} businesses, ${why}${b.rating?`, which is a shame given your ${b.rating.toFixed(1)}★ rating from ${b.reviews} Google reviews`:''}.
+// ---------- defaults & data ----------
+const DEFAULTS={
+ plans:{start:{n:'START',setup:500,mo:100,f:['Up to 5 pages','AI content and images','Mobile-responsive design','WhatsApp integration','Contact enquiry form','SSL, hosting and maintenance']},
+  pro:{n:'PRO',setup:1000,mo:200,f:['Everything in START','Up to 15 pages','Appointment bookings','Advanced SEO','Enquiry dashboard','Multilingual options']},
+  ai:{n:'AI',setup:1500,mo:350,f:['Everything in PRO','AI website chatbot','AI lead qualification','CRM integration','Automated follow-ups','Business analytics']},
+  shop:{n:'SHOP',setup:2000,mo:500,f:['E-commerce website','Product catalogue','Cart and online payments','Order management','Inventory','Customer accounts']}},
+ addons:[['Business email (per user)',25],['Advanced SEO',150],['AI receptionist',250],['WhatsApp AI CRM',250],['SpokeCast social media',350],['AI lead generation',500],['Automated sales agents',750],['Complete AIXO AI Office',1499]],
+ sw:{find:true,build:true,sell:true,approval:true,contactForms:false,aiEdits:true,partners:true,signup:true},
+ dailyCap:50,countries:'AE',
+ hero:{title:'Discover. Design. Deliver.',sub:'WEBZ finds businesses that need a website, designs one with AI, sends the preview, takes payment and keeps it hosted. Automatically, around the clock.'}};
+const SWLABEL={find:['WEBZ FIND','Discover businesses on Google'],build:['WEBZ BUILD','Generate websites automatically'],sell:['WEBZ SELL','Prepare outreach messages'],approval:['Approval before sending','Messages wait for you to approve them'],contactForms:['Contact-form sending','Send through businesses\' own website forms'],aiEdits:['WEBZ AI edits','Customers change their site in plain words'],partners:['Partner programme','Show the partner offer on the website'],signup:['Website sign-up','Let visitors request a preview']};
+const IND={dental:[/dent|orthodont/i,'Dental Clinic',['#0e7490','#ecfeff','#164e63'],['General Dentistry','Teeth Whitening','Orthodontics','Dental Implants','Pediatric Dentistry','Emergency Care'],'Book an appointment'],medical:[/clinic|doctor|medical|physio|health/i,'Clinic',['#0f766e','#f0fdfa','#134e4a'],['Consultations','Diagnostics','Preventive Care','Family Medicine','Rehabilitation','Follow-up Care'],'Book a consultation'],beauty:[/salon|beauty|spa|barber|nail|hair/i,'Beauty & Wellness',['#be185d','#fdf2f8','#831843'],['Hair Styling','Colour & Highlights','Manicure & Pedicure','Facials','Bridal Packages','Massage'],'Book your visit'],restaurant:[/restaurant|cafe|coffee|bakery|food|grill/i,'Restaurant',['#b45309','#fffbeb','#78350f'],['Dine-in','Takeaway','Delivery','Catering','Private Events','Daily Specials'],'Reserve a table'],automotive:[/car|auto|garage|tyre|mechanic/i,'Automotive Services',['#1d4ed8','#eff6ff','#1e3a8a'],['Servicing & Maintenance','Diagnostics','Tyres & Alignment','AC Repair','Body & Paint','Recovery'],'Book a service'],legal:[/law|legal|advocate/i,'Legal Services',['#334155','#f8fafc','#0f172a'],['Corporate Law','Contracts','Litigation','Real Estate','Family Law','Consultations'],'Request a consultation'],fitness:[/gym|fitness|yoga|pilates/i,'Fitness',['#dc2626','#fef2f2','#7f1d1d'],['Personal Training','Group Classes','Nutrition Plans','Yoga','Strength & Conditioning','Memberships'],'Start your free trial'],general:[/.*/,'Business',['#0f172a','#f8fafc','#020617'],['Consultation','Professional Services','Customer Support','Custom Solutions','Maintenance','Training'],'Get in touch']};
+const OUTDATED=`<title>Golden Scissors Ladies Salon</title><meta name="description" content="Ladies salon in Sharjah offering bridal makeup and keratin treatments since 2009"><meta name="theme-color" content="#9d174d"><table><font>Welcome</font></table> © 2012`;
+const SEED=[{name:'Al Noor Dental Care',category:'Dental clinic',city:'Dubai',address:'Al Barsha 1, Dubai',phone:'+971 4 555 0101',rating:4.7,reviews:212,email:'info@alnoor-dental.example',status:'none'},{name:'Saffron Grill House',category:'Restaurant',city:'Dubai',address:'Karama, Dubai',phone:'+971 4 555 0104',rating:4.4,reviews:530,email:'orders@saffrongrill.example',status:'none'},{name:'Golden Scissors Salon',category:'Beauty salon',city:'Sharjah',address:'Al Majaz 2, Sharjah',phone:'+971 6 555 0102',rating:4.5,reviews:98,email:'info@goldenscissors.example',status:'outdated',html:OUTDATED},{name:'Speedline Auto Garage',category:'Car repair',city:'Ajman',address:'Industrial Area 1, Ajman',phone:'+971 6 555 0103',rating:4.2,reviews:64,form:'speedline-auto.example/contact',status:'broken'},{name:'Iron Pulse Fitness',category:'Gym',city:'Abu Dhabi',address:'Khalidiya, Abu Dhabi',phone:'+971 2 555 0105',rating:4.8,reviews:301,email:'team@ironpulse.example',status:'modern'},{name:'Hassan & Partners Legal',category:'Law firm',city:'Abu Dhabi',address:'Corniche Road, Abu Dhabi',phone:'+971 2 555 0106',rating:4.1,reviews:22,status:'none'}];
+const POOL=[{name:'Palm Leaf Physiotherapy',category:'Physiotherapy clinic',city:'Dubai',address:'JLT Cluster D, Dubai',phone:'+971 4 555 0111',rating:4.9,reviews:76,email:'care@palmleaf.example',status:'none'},{name:'Crescent Bakery',category:'Bakery',city:'Sharjah',address:'Al Nahda, Sharjah',phone:'+971 6 555 0112',rating:4.3,reviews:188,email:'hello@crescentbakery.example',status:'outdated',html:OUTDATED.replace(/Golden Scissors Ladies Salon/,'Crescent Bakery').replace('#9d174d','#b45309')},{name:'Desert Rose Nails',category:'Nail salon',city:'Ajman',address:'Al Rashidiya, Ajman',phone:'+971 6 555 0113',rating:4.6,reviews:45,email:'',status:'none'},{name:'Rapid Tyres & Auto',category:'Tyre shop',city:'Dubai',address:'Al Quoz 3, Dubai',phone:'+971 4 555 0114',rating:4.0,reviews:132,email:'service@rapidtyres.example',status:'broken'}];
+const FEAT=[['search','WEBZ FIND','Finds and verifies businesses with no website or an outdated one.'],['brush','WEBZ BUILD','Designs an industry-specific website with AI in seconds.'],['send','WEBZ SELL','Sends a personal preview by email or contact form, with opt-out.'],['cloud','WEBZ CLOUD','Hosts every site with SSL, CDN, backups and monitoring.'],['dns','WEBZ DNS','Connects the customer\'s own domain automatically.'],['card','WEBZ PAY','One checkout: setup fee plus monthly subscription.'],['spark','WEBZ AI','Customers edit their site by typing or speaking.'],['bag','WEBZ SHOP','Online store with cart, payments and orders.'],['handshake','WEBZ PARTNER','Resellers earn commission with tracked referral links.'],['cmd','WEBZ COMMAND','The super admin console that runs everything.']];
+const SCENES=[['FIND','Spot the opportunity','WEBZ scans Google listings and checks every website: none, broken, outdated or modern.'],['BUILD','Design in seconds','AI writes the copy and designs a mobile-ready site using the business\'s real details.'],['SELL','Send the preview','A personal message with a private preview link, with a one-click opt-out.'],['PAY','Approve and pay','The owner asks for changes, picks a plan and pays online. No salesperson.'],['LIVE','Go live, stay live','Hosting, SSL, CDN and backups switch on. Renewals run every month.']];
+const ADM=[['checklist','Today\'s checklist','check','Your daily, weekly and monthly tasks, each with a button to the right screen.'],['overview','Overview','chart','Key numbers, the autopilot switch and live agent activity.'],['approvals','Approvals','inbox','Messages waiting for you before they are sent.'],['pipeline','Businesses','list','Every business WEBZ found, its score and where it is in the sale.'],['sync','Data sync status','sync','Whether business discovery is running on time, with history.'],['settings','Prices and features','sliders','Edit website prices, add-ons, headline and feature switches.'],['audit','Audit log','book','A record of every change made by the super admin.'],['profit','Profitability','calc','Monthly revenue and cost calculator.'],['library','Screen library','cmd','Every screen in WEBZ and what it does.']];
+const VIEWS=[['website','Website','globe'],['drive','Test drive','play'],['customer','Customer','user'],['admin','Admin','shield']];
 
-So we built ${b.status==='outdated'?'a free redesign concept of your website':'a free website concept for your business'}, using the public information on your Google listing:
-${u}
+let S,sel=null,tab='audit',plan='start';
+const P=()=>S.settings.published;
+const industry=(c,n)=>{for(const[k,v]of Object.entries(IND))if(k!=='general'&&v[0].test(c+' '+n))return k;return'general'};
+const score=b=>Math.min(100,({none:45,broken:40,outdated:30,modern:0})[b.status]+Math.min(20,Math.round(b.reviews/10))+(b.rating>=4?10:b.rating>=3?5:0)+(b.email?15:0)+(b.form?5:0)+(b.phone?5:0));
+function newLead(d){const b={id:'b'+Math.random().toString(36).slice(2,8),country:'AE',address:'',phone:'',email:'',form:'',rating:null,reviews:0,...d};b.industry=industry(b.category,b.name);b.score=score(b);b.stage='discovered';b.outreach=[];b.versions=[];return b}
+function audit(b){if(b.status==='none')return{reasons:['No website on the Google listing']};if(b.status==='broken')return{reasons:['Site did not load (HTTP 503) or is a parked page']};if(b.status==='modern')return{reasons:['Mobile-friendly, HTTPS, current copyright: not a prospect']};
+ const h=b.html||'',yr=(h.match(/©\s*(\d{4})/)||[])[1],r=['Not mobile-friendly (no viewport tag)','No HTTPS'];if(yr)r.push('Copyright '+yr);if(/<table/.test(h))r.push('Table-based layout');if(/<font/.test(h))r.push('Uses old <font> tags');
+ return{reasons:r,existing:{title:(h.match(/<title>([^<]*)/)||[])[1],description:(h.match(/name="description" content="([^"]*)/)||[])[1],theme:(h.match(/theme-color" content="(#[0-9a-f]{6})/i)||[])[1]}}}
+function spec(b){const i=IND[b.industry],x=audit(b).existing||{};return{name:b.name,headline:x.title||`${i[1]} in ${b.city}, done properly`,sub:`${b.name} serves customers across ${b.city} with dependable, professional ${i[1].toLowerCase()} services.`,about:x.description||`${b.name} is a ${i[1].toLowerCase()} based in ${b.city}. We focus on clear communication, fair service and results our customers come back for.${b.rating?` Customers rate us ${b.rating.toFixed(1)} out of 5 on Google.`:''}`,services:i[3].slice(),cta:i[4],phone:b.phone,primary:x.theme||i[2][0],surface:i[2][1],ink:i[2][2],faq:[['How do I book?','Call or WhatsApp us, or send an enquiry using the form.'],['Where are you located?',b.address||`We are based in ${b.city}.`],['What are your opening hours?','Contact us for current opening hours.']]}}
+const live=b=>b.stage==='live';
+function siteHTML(b){const s=b.spec,L=live(b);
+ const css=`:host{--p:${s.primary};--s:${s.surface};--ink:${s.ink};--muted:color-mix(in srgb,var(--ink) 65%,white);--glass:rgba(255,255,255,.66);--line:rgba(15,23,42,.08)}*{box-sizing:border-box;margin:0;padding:0}.sb{container-type:inline-size;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--s);line-height:1.6;min-height:100%}.w{max-width:1040px;margin:0 auto;padding:0 20px}.demo{position:sticky;top:0;z-index:5;background:#0f172a;color:#fff;font-size:13px;text-align:center;padding:9px 14px}.demo b{color:#7dd3fc}header{position:sticky;top:${L?0:38}px;z-index:4;backdrop-filter:blur(12px);background:var(--glass);border-bottom:1px solid var(--line)}header .w{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}.logo{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden}.logo i{width:30px;height:30px;border-radius:9px;background:var(--p);flex:none}nav{display:flex;gap:18px;font-size:14px;opacity:.8}.btn{display:inline-block;background:var(--p);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}.hero{position:relative;overflow:hidden;padding:72px 0 56px}.hero:before{content:"";position:absolute;right:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--p) 35%,transparent),transparent 70%)}.badge{display:inline-block;background:var(--glass);border:1px solid var(--line);padding:5px 13px;border-radius:999px;font-size:13px;margin-bottom:18px;position:relative}h1{font-size:clamp(30px,6cqi,54px);line-height:1.05;letter-spacing:-.03em;max-width:16ch;position:relative}.hero p{font-size:18px;color:var(--muted);max-width:52ch;margin:16px 0 26px;position:relative}.ctas{display:flex;gap:10px;flex-wrap:wrap;position:relative}section{padding:56px 0}h2{font-size:clamp(24px,4cqi,34px);letter-spacing:-.02em;margin-bottom:10px}.lead{color:var(--muted);max-width:60ch;margin-bottom:26px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px -20px rgba(15,23,42,.4)}.card h3{font-size:17px;margin-bottom:4px}.card p{color:var(--muted);font-size:14px}.split{display:grid;grid-template-columns:1.1fr .9fr;gap:30px}.hl{display:flex;flex-wrap:wrap;gap:8px;list-style:none}.hl li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:14px}.map{border-radius:18px;min-height:220px;background:linear-gradient(135deg,color-mix(in srgb,var(--p) 18%,#fff),#fff);border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted)}.map b{display:block;color:var(--ink)}details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:8px}summary{font-weight:600;cursor:pointer}details p{margin-top:6px;color:var(--muted)}form{display:grid;gap:10px}input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit;background:#fff}footer{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.wa{position:sticky;bottom:14px;margin:-58px 14px 0 auto;width:50px;height:50px;border-radius:50%;background:#25d366;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.25)}@container (max-width:700px){nav{display:none}.split{grid-template-columns:1fr}.hero{padding:48px 0 40px}header .btn{display:none}}`;
+ const html=`<div class="sb">${L?'':`<div class="demo">Free website concept for <strong>${e(s.name)}</strong> by WEBZ, not affiliated with or endorsed by ${e(s.name)}. <b>Make it yours →</b></div>`}<header><div class="w"><div class="logo"><i></i>${e(s.name)}</div><nav><span>Services</span><span>About</span><span>FAQ</span><span>Contact</span></nav><span class="btn">${e(s.cta)}</span></div></header><section class="hero"><div class="w"><div class="badge">${b.rating?`★ ${b.rating.toFixed(1)} · ${b.reviews} Google reviews`:e(IND[b.industry][1]+' · '+b.city)}</div><h1>${e(s.headline)}</h1><p>${e(s.sub)}</p><div class="ctas"><span class="btn">${e(s.cta)}</span>${s.phone?`<span class="btn g">Call ${e(s.phone)}</span>`:''}</div></div></section><section><div class="w"><h2>Services</h2><p class="lead">What we can help you with.</p><div class="grid">${s.services.map(x=>`<div class="card"><h3>${e(x)}</h3><p>Professional ${e(x.toLowerCase())} delivered by an experienced local team.</p></div>`).join('')}</div></div></section><section><div class="w split"><div><h2>About ${e(s.name)}</h2><p class="lead">${e(s.about)}</p><ul class="hl"><li>Experienced local team</li><li>Clear, upfront communication</li><li>Convenient location</li>${b.rating>=4?`<li>Rated ${b.rating.toFixed(1)}★ by ${b.reviews} customers</li>`:''}</ul></div><div class="map"><div><b>${e(b.address||b.city)}</b>Google map appears here on the live site</div></div></div></section><section><div class="w"><h2>Frequently asked questions</h2>${s.faq.map(f=>`<details><summary>${e(f[0])}</summary><p>${e(f[1])}</p></details>`).join('')}</div></section><section><div class="w split"><div><h2>${e(s.cta)}</h2><p class="lead">Send us a message and we will get back to you shortly.</p>${b.address?`<p><b>Address:</b> ${e(b.address)}</p>`:''}${s.phone?`<p><b>Phone:</b> ${e(s.phone)}</p>`:''}</div><form class="card" onsubmit="return false"><input placeholder="Your name"><input placeholder="Phone or email"><textarea placeholder="How can we help?"></textarea><span class="btn">Send enquiry</span></form></div></section><footer><div class="w">© 2026 ${e(s.name)}${b.address?' · '+e(b.address):''}${L?' · Website by WEBZ':''}</div></footer>${s.phone?'<div class="wa">WA</div>':''}</div>`;
+ return`<style>${css}</style>${html}`}
+const slug=b=>(b.name+'-'+b.city).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function mount(scr,urlEl,b,emptyMsg){if(!b||!b.spec){scr.innerHTML=`<div class="empty"><div>${emptyMsg}</div></div>`;urlEl.textContent='not built yet';return}
+ urlEl.textContent=live(b)?(b.domain?`https://${b.domain}`:`https://${slug(b)}.sites.webz.intelsity.com`):`webz.intelsity.com/p/${slug(b)} (private preview)`;
+ let h=scr.querySelector('.host');if(!h){scr.innerHTML='<div class="host"></div>';h=scr.firstChild;h.attachShadow({mode:'open'})}h.shadowRoot.innerHTML=siteHTML(b)}
+function message(b){const st=P().plans.start,why={none:'we could not find a website for your business',broken:'your current website did not load properly when we checked it',outdated:'your current website looks like it could use a refresh, for example it is not easy to use on mobile phones'}[b.status];
+ return{subject:`${b.name}: we designed a website for you (free preview)`,body:`Hello ${b.name} team,\n\nI'm writing from Intelsity's WEBZ studio in ${b.city}. While looking at local ${b.category.toLowerCase()} businesses, ${why}${b.rating?`, which is a shame given your ${b.rating.toFixed(1)}★ rating from ${b.reviews} Google reviews`:''}.\n\nSo we built ${b.status==='outdated'?'a free redesign concept of your website':'a free website concept for your business'}, using the public information on your Google listing:\nhttps://webz.intelsity.com/p/${slug(b)}\n\nIf you like it, you can make it yours online in a few minutes: ${aed(st.setup)} one-time + ${aed(st.mo)}/month (hosting, SSL, updates included). You can ask for changes before paying. If not, simply ignore this message.\n\nKind regards,\nWEBZ by Intelsity\nIntelsity, Dubai, United Arab Emirates\n\nTo never hear from us again: https://webz.intelsity.com/unsubscribe/${b.id}/…`}}
+function gate(b){const sent=S.leads.reduce((n,x)=>n+x.outreach.length,0),countries=P().countries.split(',').map(s=>s.trim().toUpperCase()),cf=P().sw.contactForms;
+ return[[!S.suppressed.includes(b.id),'Not on the opt-out list'],[countries.includes(b.country),`Country allowed (${P().countries})`],[sent<P().dailyCap,`Under the daily limit (${sent}/${P().dailyCap})`],[!b.outreach.length,'Not contacted before'],[!!(b.email||(b.form&&cf)),b.email?'Public business email found':b.form?(cf?'Contact form found (no CAPTCHA, robots.txt allows)':'Only a contact form: contact-form sending is off in Admin → Prices and features'):'No email or contact form found']]}
+function log(agent,msg){S.events.unshift({t:now(),agent,msg});S.events=S.events.slice(0,80)}
+function auditLog(what,from='',to=''){S.audit.unshift({t:new Date().toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}),who:'Super admin',what,from:String(from),to:String(to)})}
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
+const save=()=>{try{localStorage.setItem('webzDemo2',JSON.stringify(S))}catch{}};
+function init(){S={leads:SEED.map(newLead),pool:clone(POOL),events:[],suppressed:[],audit:[],paused:false,tasks:{},settings:{published:clone(DEFAULTS),draft:clone(DEFAULTS)},sync:{every:30,last:Date.now()-12*60000,history:[]},cust:null};
+ S.leads.forEach(b=>log('FIND',`Found ${b.name} (${b.city}): website ${b.status}, score ${b.score}`));S.sync.history.push({t:new Date(S.sync.last).toLocaleTimeString('en-GB',{timeStyle:'short'}),found:6,added:6,dupes:0,ok:true});sel=S.leads[0].id}
 
-If you like it, you can make it yours online in a few minutes: AED 500 one-time + AED 100/month (hosting, SSL, updates included). You can ask for changes before paying. If not, simply ignore this message.
-
-Kind regards,
-WEBZ by Intelsity
-Intelsity, Dubai, United Arab Emirates
-
-You received this one-off business message because your business is publicly listed. To never hear from us again: https://webz.intelsity.com/unsubscribe/${b.id}/…`}}
-function gate(b){const sent=S.leads.reduce((n,x)=>n+x.outreach.length,0);return[
- [!S.suppressed.includes(b.id),'Not on the suppression list'],[b.country==='AE','Country is on the allow-list (AE)'],[sent<50,`Under the daily cap (${sent}/50 today)`],
- [!b.outreach.length,'Not contacted before (one first touch per business)'],[!!(b.email||b.form),b.email?'Public business email found':b.form?'Contact form found (no CAPTCHA, robots.txt allows)':'No permitted channel']]}
-function log(agent,msg){S.events.unshift({t:new Date().toTimeString().slice(0,8),agent,msg});S.events=S.events.slice(0,60)}
-let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
-function save(){try{localStorage.setItem('webzDemo',JSON.stringify(S))}catch{}}
-function init(){S={leads:SEED.map(newLead),events:[],suppressed:[],customers:[]};S.leads.forEach(b=>log('FIND',`Found ${b.name} (${b.category}, ${b.city}), website: ${b.status}, score ${b.score}`));sel=S.leads[0].id}
-
-// ---- actions ----
-function build(b){if(b.spec)return;b.spec=spec(b);b.versions=[{v:1,note:b.status==='outdated'?'Redesign from existing site':'Initial build',spec:JSON.parse(JSON.stringify(b.spec))}];b.stage='built';log('BUILD',`${b.status==='outdated'?'Redesign':'New site'} for ${b.name} → /p/${slug(b)} (QA passed: 9/9 checks)`)}
-function queue(b){const g=gate(b);if(!g.every(x=>x[0])){if(!(b.email||b.form)){b.stage='no channel';log('SELL',`${b.name}: no permitted channel, skipped`)}return false}
- const m=message(b);b.outreach.push({...m,channel:b.email?'email':'contact form',target:b.email||b.form,status:approval?'awaiting approval':'sent (dry-run)'});b.stage=approval?'approval':'contacted';
- log('SELL',approval?`Message for ${b.name} waiting for approval`:`${b.email?'Email':'Contact form'} → ${b.name}`);return true}
-function approve(b){const o=b.outreach.find(x=>x.status==='awaiting approval');if(!o)return;o.status='sent (dry-run)';b.stage='contacted';log('SELL',`Approved and sent: ${o.channel} → ${b.name}`)}
-function cycle(){let n=0;for(const b of S.leads){if(S.suppressed.includes(b.id))continue;
- if(b.stage==='discovered'){if(b.status==='modern'){b.stage='not a fit';log('FIND',`${b.name} has a modern website: not a prospect`);continue}if(b.score>=40){build(b);n++}}
- if(b.stage==='built'&&queue(b))n++}
+// ---------- pipeline actions ----------
+function build(b){if(b.spec||!P().sw.build)return;b.spec=spec(b);b.versions=[{v:1,note:b.status==='outdated'?'Redesign from existing site':'Initial build',spec:clone(b.spec)}];b.stage='built';log('BUILD',`${b.status==='outdated'?'Redesign':'New site'} for ${b.name}: QA passed 9/9`)}
+function queue(b){if(!P().sw.sell)return false;if(!gate(b).every(x=>x[0])){if(!b.outreach.length&&!S.suppressed.includes(b.id)&&!(b.email||(b.form&&P().sw.contactForms))){b.stage='no channel';log('SELL',`${b.name}: no allowed way to contact, skipped`)}return false}
+ const ap=P().sw.approval;b.outreach.push({...message(b),channel:b.email?'email':'contact form',target:b.email||b.form,status:ap?'awaiting approval':'sent (simulated)'});b.stage=ap?'approval':'contacted';log('SELL',ap?`Message for ${b.name} waiting for approval`:`${b.email?'Email':'Contact form'} sent to ${b.name}`);return true}
+function approve(b,admin){const o=b.outreach.find(x=>x.status==='awaiting approval');if(!o)return;o.status='sent (simulated)';b.stage='contacted';log('SELL',`Approved and sent: ${o.channel} to ${b.name}`);if(admin)auditLog(`Approved message to ${b.name}`)}
+function cycle(){if(S.paused){toast('Autopilot is paused in Admin → Overview');return}let n=0;
+ for(const b of S.leads){if(S.suppressed.includes(b.id))continue;if(b.stage==='discovered'){if(b.status==='modern'){b.stage='not a fit';log('FIND',`${b.name} already has a modern site: skipped`);continue}if(b.score>=40&&P().sw.build){build(b);n++}}if(b.stage==='built'&&queue(b))n++}
  log('AIXO',`Autopilot cycle complete: ${n} actions`);toast(`Autopilot cycle: ${n} actions`)}
-function pay(b){const p=PLANS[plan];b.customer={plan,since:new Date().toISOString().slice(0,10),email:b.email||'owner@business.example'};S.customers.push(b.id);b.stage='live';
- log('PAY',`${b.name} paid ${aed(p.setup+p.mo)} (WEBZ ${p.n}: setup + first month)`);log('CLOUD',`${b.name} is live at https://${slug(b)}.sites.webz.intelsity.com with SSL`);log('PAY',`Onboarding email and portal link sent to ${b.customer.email}`)}
-function edit(b,txt){const s=b.spec,t=txt.trim();let m,done='';
- const colors={blue:'#1d4ed8',green:'#047857',red:'#dc2626',purple:'#7c3aed',orange:'#c2410c',black:'#111827',pink:'#be185d',teal:'#0f766e',gold:'#a16207',navy:'#1e3a8a'};
+function pay(b){const p=P().plans[plan];b.customer={plan,since:new Date().toISOString().slice(0,10),email:b.email||'owner@business.example',invoices:[{d:new Date().toISOString().slice(0,10),what:`WEBZ ${p.n} setup + first month`,amt:p.setup+p.mo}],tickets:[]};b.stage='live';S.cust=b.id;
+ log('PAY',`${b.name} paid ${aed(p.setup+p.mo)} (WEBZ ${p.n})`);log('CLOUD',`${b.name} is live with SSL and CDN`);log('PAY',`Welcome email and portal link sent to ${b.customer.email}`)}
+function edit(b,txt){const s=b.spec,t=txt.trim();let m,done='';const colors={blue:'#1d4ed8',green:'#047857',red:'#dc2626',purple:'#7c3aed',orange:'#c2410c',black:'#111827',pink:'#be185d',teal:'#0f766e',gold:'#a16207',navy:'#1e3a8a'};
+ if(!P().sw.aiEdits)return'AI edits are switched off by the super admin';
  if(m=t.match(/headline (?:to|:)\s*["']?(.+?)["']?$/i)){s.headline=m[1];done='Headline updated'}
  else if(m=t.match(/(?:phone|number)(?: number)? (?:to|:)\s*(.+)$/i)){s.phone=m[1];done='Phone number updated'}
- else if(m=t.match(/^add (?:a )?(?:service )?["']?(.+?)["']?(?: service)?$/i)){s.services.push(m[1].replace(/^./,c=>c.toUpperCase()));done=`Added service "${m[1]}"`}
+ else if(m=t.match(/^add (?:a )?(?:service )?["']?(.+?)["']?(?: service)?$/i)){s.services.push(m[1].replace(/^./,c=>c.toUpperCase()));done=`Added "${m[1]}"`}
  else if(m=t.match(/^remove (?:service )?["']?(.+?)["']?$/i)){const k=s.services.findIndex(x=>x.toLowerCase()===m[1].toLowerCase());if(k<0)return'Could not find that service';s.services.splice(k,1);done=`Removed "${m[1]}"`}
- else if(m=t.match(/colou?r (?:to|:)\s*(#[0-9a-f]{6}|\w+)/i)){const c=m[1].startsWith('#')?m[1]:colors[m[1].toLowerCase()];if(!c)return'Unknown colour: try blue, green, red, purple, orange, black, pink, teal, gold, navy or a #hex';s.primary=c;done='Brand colour changed'}
+ else if(m=t.match(/colou?r (?:to|:)\s*(#[0-9a-f]{6}|\w+)/i)){const c=m[1].startsWith('#')?m[1]:colors[m[1].toLowerCase()];if(!c)return'Try blue, green, red, purple, orange, black, pink, teal, gold, navy or a #hex';s.primary=c;done='Brand colour changed'}
  else if(m=t.match(/(?:button|cta) (?:to|:)\s*["']?(.+?)["']?$/i)){s.cta=m[1];done='Button text updated'}
  else if(m=t.match(/about (?:to|:)\s*(.+)$/i)){s.about=m[1];done='About text updated'}
  else return'This demo understands: headline to …, phone to …, add …, remove …, colour to …, button to …, about to …. The real product sends any wording to Claude.';
- b.versions.push({v:b.versions.length+1,note:t,spec:JSON.parse(JSON.stringify(s))});if(b.stage==='live')b.stage='edited';log('AI',`${b.name}: ${done} (v${b.versions.length} published)`);return done}
+ b.versions.push({v:b.versions.length+1,note:t,spec:clone(s)});log('AI',`${b.name}: ${done} (v${b.versions.length} published)`);return done}
+function runSync(manual){const pick=S.pool.splice(0,Math.random()<.5?1:2);let added=0,dupes=0;
+ for(const d of pick){if(S.leads.some(x=>x.name===d.name)){dupes++;continue}const b=newLead(d);S.leads.push(b);added++;log('FIND',`Found ${b.name} (${b.city}): website ${b.status}, score ${b.score}`)}
+ if(!pick.length)dupes=2;S.sync.last=Date.now();S.sync.history.unshift({t:now(),found:pick.length+(pick.length?0:2),added,dupes,ok:true});S.sync.history=S.sync.history.slice(0,12);
+ log('FIND',`Discovery sync: ${added} new, ${dupes} already known`);if(manual)auditLog('Ran discovery sync now');return added}
 
-// ---- render ----
-const stageIdx=st=>({discovered:0,'not a fit':0,'no channel':1,built:1,approval:2,contacted:2,live:4,edited:5})[st]??0;
-const pillFor=st=>({built:'',approval:'warn',contacted:'',live:'ok',edited:'ok','not a fit':'bad',suppressed:'bad','no channel':'bad'})[st]??'';
-function renderLine(){const c=[S.leads.length,S.leads.filter(b=>b.spec).length,S.leads.filter(b=>b.outreach.length).length,S.customers.length,S.leads.filter(b=>stageIdx(b.stage)>=4).length,S.leads.filter(b=>b.versions.length>1&&b.customer).length];
- const b=cur();$('#line').innerHTML=STAGES.map((s,i)=>`<div class="st ${b&&stageIdx(b.stage)===i?'on':''}"><span>${s[0]}</span><b>${c[i]}</b></div>`).join('')}
-function renderLeads(){$('#leads').innerHTML=S.leads.map(b=>{const st=S.suppressed.includes(b.id)?'suppressed':b.stage;return`<button class="lead ${b.id===sel?'sel':''}" data-id="${b.id}"><span class="n">${e(b.name)}</span><span class="m">${e(b.city)} · <span class="pill ${pillFor(st)}">${e(st)}</span></span><span class="sc">${b.score}</span></button>`}).join('')}
+// ---------- background neurons (2D, whole page) ----------
+function bgNeurons(){const c=$('#bg'),x=c.getContext('2d');let W,H,pts=[];const dpr=Math.min(devicePixelRatio||1,1.5);
+ const size=()=>{W=c.width=innerWidth*dpr;H=c.height=innerHeight*dpr;pts=Array.from({length:Math.round(innerWidth*innerHeight/26000)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25*dpr,vy:(Math.random()-.5)*.25*dpr,r:(Math.random()*1.6+.6)*dpr}))};
+ size();addEventListener('resize',size);const D=130*dpr;
+ const tick=()=>{x.clearRect(0,0,W,H);for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<D){x.strokeStyle=`rgba(99,102,241,${(1-d/D)*.35})`;x.lineWidth=dpr*.7;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+  for(const p of pts){x.fillStyle='rgba(34,211,238,.8)';x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill()}
+  if(!document.hidden)requestAnimationFrame(tick);else setTimeout(()=>requestAnimationFrame(tick),500)};
+ if(reduce){tick();}else requestAnimationFrame(tick)}
+
+// ---------- 3D neuron hero (three.js) ----------
+function hero3d(){const el=$('#hero3d');if(!window.THREE)return;const T=THREE;
+ const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));el.appendChild(R.domElement);
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.1,100);cam.position.z=10;const g=new T.Group();scene.add(g);
+ const sc=document.createElement('canvas');sc.width=sc.height=64;const sx=sc.getContext('2d'),gr=sx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');sx.fillStyle=gr;sx.fillRect(0,0,64,64);const tex=new T.CanvasTexture(sc);
+ const N=170,base=[],ph=[];for(let i=0;i<N;i++){const u=Math.random()*2-1,a=Math.random()*6.283,r=Math.cbrt(Math.random())*4.2;base.push(new T.Vector3(Math.sqrt(1-u*u)*Math.cos(a)*r*1.5,u*r*.85,Math.sqrt(1-u*u)*Math.sin(a)*r));ph.push(Math.random()*6.28)}
+ const pos=new Float32Array(N*3),cols=new Float32Array(N*3),cA=new T.Color('#22d3ee'),cB=new T.Color('#a5b4fc'),cC=new T.Color('#e879f9');
+ for(let i=0;i<N;i++){const c=[cA,cB,cC][i%3];cols.set([c.r,c.g,c.b],i*3)}
+ const ng=new T.BufferGeometry();ng.setAttribute('position',new T.BufferAttribute(pos,3));ng.setAttribute('color',new T.BufferAttribute(cols,3));
+ g.add(new T.Points(ng,new T.PointsMaterial({size:.22,map:tex,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending})));
+ const edges=[];for(let i=0;i<N;i++){let k=0;for(let j=i+1;j<N&&k<4;j++)if(base[i].distanceTo(base[j])<1.55){edges.push([i,j]);k++}}
+ const lp=new Float32Array(edges.length*6),lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));
+ g.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:'#6366f1',transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false})));
+ const PN=60,pp=new Float32Array(PN*3),pulses=Array.from({length:PN},()=>({e:Math.floor(Math.random()*edges.length),t:Math.random(),s:.008+Math.random()*.02,f:Math.random()<.5}));
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pp,3));g.add(new T.Points(pg,new T.PointsMaterial({size:.34,map:tex,color:'#ffffff',transparent:true,depthWrite:false,blending:T.AdditiveBlending})));
+ const FN=320,fp=new Float32Array(FN*3);for(let i=0;i<FN;i++)fp.set([(Math.random()-.5)*30,(Math.random()-.5)*18,-Math.random()*40],i*3);
+ const fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(fp,3));scene.add(new T.Points(fg,new T.PointsMaterial({size:.12,map:tex,color:'#7dd3fc',transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending})));
+ let mx=0,my=0,vis=true;addEventListener('pointermove',ev=>{mx=ev.clientX/innerWidth-.5;my=ev.clientY/innerHeight-.5});
+ const ro=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.position.z=w<700?13:10;g.position.x=w<900?0:2.4;cam.updateProjectionMatrix()});ro.observe(el);
+ const io=new IntersectionObserver(en=>{vis=en[0].isIntersecting});io.observe(el);
+ const v=new T.Vector3();let t0=performance.now();
+ const frame=t=>{requestAnimationFrame(frame);if(!vis||document.hidden||$('#v-website').hidden)return;const s=(t-t0)/1000;
+  for(let i=0;i<N;i++){const b=base[i],p=ph[i];pos[i*3]=b.x+Math.sin(s*.6+p)*.12;pos[i*3+1]=b.y+Math.cos(s*.5+p)*.12;pos[i*3+2]=b.z+Math.sin(s*.4+p*2)*.12}
+  edges.forEach(([a,b],k)=>{lp.set([pos[a*3],pos[a*3+1],pos[a*3+2],pos[b*3],pos[b*3+1],pos[b*3+2]],k*6)});
+  pulses.forEach((q,k)=>{q.t+=q.s;if(q.t>=1){q.t=0;const end=q.f?edges[q.e][1]:edges[q.e][0],nx=edges.map((ed,i)=>i).filter(i=>edges[i][0]===end||edges[i][1]===end);q.e=nx.length?nx[Math.floor(Math.random()*nx.length)]:Math.floor(Math.random()*edges.length);q.f=edges[q.e][0]===end}
+   const[a,b]=edges[q.e],[A,B]=q.f?[a,b]:[b,a];v.set(pos[A*3],pos[A*3+1],pos[A*3+2]).lerp(new T.Vector3(pos[B*3],pos[B*3+1],pos[B*3+2]),q.t);pp.set([v.x,v.y,v.z],k*3)});
+  for(let i=0;i<FN;i++){fp[i*3+2]+=.06;if(fp[i*3+2]>10)fp[i*3+2]=-40}
+  ng.attributes.position.needsUpdate=lg.attributes.position.needsUpdate=pg.attributes.position.needsUpdate=fg.attributes.position.needsUpdate=true;
+  g.rotation.y=s*.08+mx*.6;g.rotation.x=my*.35;R.render(scene,cam)};
+ if(reduce){R.render(scene,cam)}else requestAnimationFrame(frame)}
+
+// ---------- intro reel ----------
+let ri=0,rPlay=!reduce,rT=0;
+function reelShow(i){ri=(i+SCENES.length)%SCENES.length;const sc=$$('.scene');sc.forEach((s,k)=>{s.classList.remove('on');if(k===ri){void s.offsetWidth;s.classList.add('on')}});rT=0;
+ $('#cap').innerHTML=`<span class="pill">${ri+1} of 5 · ${SCENES[ri][0]}</span><h3>${SCENES[ri][1]}</h3><p>${SCENES[ri][2]}</p>`;$$('#segs b').forEach((b,k)=>b.style.width=k<ri?'100%':'0')}
+function reelTick(){if(rPlay&&!$('#v-website').hidden){rT+=100;const b=$$('#segs b')[ri];if(b)b.style.width=Math.min(100,rT/45)+'%';if(rT>=4500)reelShow(ri+1)}}
+
+// ---------- rendering ----------
+const stageIdx=st=>({discovered:0,'not a fit':0,'no channel':1,built:1,approval:2,contacted:2,live:4})[st]??0;
+const pillFor=st=>({approval:'warn',live:'ok','not a fit':'bad',suppressed:'bad','no channel':'bad'})[st]??'';
+const help=(a,b)=>`<div class="help"><b>What this screen does</b><span>${a}</span><b>What to do here</b><span>${b}</span></div>`;
+const kpi=(l,v)=>`<div class="panel kpi"><span>${l}</span><b>${v}</b></div>`;
 const cur=()=>S.leads.find(b=>b.id===sel);
-function renderPreview(){const b=cur(),scr=$('#screen');$('#device').classList.toggle('phone',view==='phone');
- if(!b){return}$('#selHead').innerHTML=`<h2>${e(b.name)}</h2><p class="muted" style="font-size:13px;margin-top:4px">${e(b.category)} · ${e(b.city)} · score ${b.score}</p>`;
- const live=stageIdx(b.stage)>=4;$('#url').textContent=b.spec?(live?`https://${slug(b)}.sites.webz.intelsity.com`:`webz.intelsity.com/p/${slug(b)}  (noindex preview)`):'not built yet';
- if(S.suppressed.includes(b.id)){scr.innerHTML='<div class="empty">Opted out. The preview was deleted and this business will never be contacted again.</div>';return}
- if(!b.spec){scr.innerHTML=`<div class="empty"><div>No website yet for <b>${e(b.name)}</b>.<br><br>${b.status==='modern'?'This business already has a modern site, so WEBZ skips it.':'<button class="btn" id="buildNow">Build website</button>'}</div></div>`;return}
- const {css,html}=siteHTML(b);let host=scr.querySelector('.host');if(!host){scr.innerHTML='<div class="host"></div>';host=scr.querySelector('.host');host.attachShadow({mode:'open'})}host.shadowRoot.innerHTML=`<style>${css}</style>${html}`}
-function renderTabs(){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab))}
-function renderPane(){const b=cur(),P=$('#pane');if(!b){P.innerHTML='';return}const sup=S.suppressed.includes(b.id);
- if(tab==='audit'){const a=audit(b);P.innerHTML=`<h3>Website audit</h3><p class="muted" style="margin-top:4px">Status: <span class="pill ${b.status==='modern'?'ok':b.status==='outdated'?'warn':'bad'}">${b.status}</span></p>
- <div class="checks">${a.reasons.map(r=>`<div class="chk"><b>${b.status==='modern'?'✓':'•'}</b>${e(r)}</div>`).join('')}</div>
- ${a.existing?`<p class="note">Redesign keeps their real title, description and brand colour <span class="pill" style="background:${e(a.existing.theme)};color:#fff">${e(a.existing.theme)}</span></p>`:''}
- <p style="margin-top:12px"><b>Opportunity score ${b.score}/100</b></p><p class="note">Website status + Google reviews + rating + reachable by a permitted channel.</p>
- ${!b.spec&&b.status!=='modern'&&!sup?'<button class="btn" id="buildNow2" style="margin-top:12px">Build website</button>':''}`}
- if(tab==='sell'){const o=b.outreach[0];const g=gate(b);P.innerHTML=!b.spec?'<p class="muted">Build the website first.</p>':o?`<h3>${e(o.subject)}</h3><p class="muted" style="margin:4px 0 10px">${e(o.channel)} → ${e(o.target)} · <span class="pill ${o.status.startsWith('sent')?'ok':'warn'}">${e(o.status)}</span></p><div class="msg">${e(o.body)}</div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${o.status==='awaiting approval'?'<button class="btn ok" id="approve">Approve and send</button>':''}${sup?'':'<button class="btn ghost" id="unsub">Simulate: business clicks unsubscribe</button>'}</div><p class="note">Dry-run: in this demo nothing is actually sent.</p>`
- :`<h3>Compliance gate</h3><div class="checks">${g.map(x=>`<div class="chk"><b style="color:var(${x[0]?'--ok':'--bad'})">${x[0]?'✓':'✕'}</b>${e(x[1])}</div>`).join('')}</div>${sup?'':`<button class="btn" id="queue" ${g.every(x=>x[0])?'':'disabled'}>Prepare outreach</button>`}`}
- if(tab==='pay'){if(!b.spec){P.innerHTML='<p class="muted">Build the website first.</p>';return}if(b.customer){const p=PLANS[b.customer.plan];P.innerHTML=`<h3>Paid · WEBZ ${p.n}</h3><p class="muted" style="margin-top:6px">Customer since ${b.customer.since}. ${aed(p.mo)}/month renews automatically. Failed payments trigger a reminder; cancelling suspends the site.</p><div class="checks"><div class="chk"><b>✓</b>Setup fee ${aed(p.setup)} collected</div><div class="chk"><b>✓</b>Subscription active</div><div class="chk"><b>✓</b>Site published with SSL + CDN, preview banner removed, indexing allowed</div><div class="chk"><b>✓</b>Onboarding email and portal link sent</div></div>`;return}
- P.innerHTML=`<h3>Make this website yours</h3><p class="muted" style="margin-top:4px">What ${e(b.name)} sees after opening the preview. One checkout: setup fee + monthly hosting.</p>
- <div class="plans">${Object.entries(PLANS).map(([k,p])=>`<button class="plan ${plan===k?'on':''}" data-p="${k}"><span class="pill">${p.n}</span><b>${aed(p.setup)}</b><span class="muted" style="font-size:13px">+ ${aed(p.mo)}/mo<br>${p.f}</span></button>`).join('')}</div>
- <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn ok" id="pay" ${sup?'disabled':''}>Pay ${aed(PLANS[plan].setup+PLANS[plan].mo)} with test card</button><span class="muted" style="font-size:13px">Simulated Stripe Checkout</span></div>`}
- if(tab==='portal'){if(!b.customer){P.innerHTML='<p class="muted">The portal opens after payment (tab 3).</p>';return}
- P.innerHTML=`<h3>Ask WEBZ AI</h3><p class="muted" style="margin-top:4px">Change the site in plain words. It updates in the frame above.</p>
- <form id="editForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="editIn" placeholder="add Home visits" style="flex:1;min-width:200px"><button class="btn">Publish change</button></form>
- <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${['headline to Gentle family dentistry in Al Barsha','add Home visits','colour to navy','phone to +971 50 555 0199','button to Book online'].map(x=>`<button class="btn sm ghost ex">${e(x)}</button>`).join('')}</div>
- <h3 style="margin-top:18px">Versions</h3><div class="checks">${b.versions.slice().reverse().map(v=>`<div class="chk" style="justify-content:space-between"><span>v${v.v} · ${e(v.note)}</span>${v.v===b.versions.length?'<span class="pill ok">current</span>':`<button class="btn sm ghost rb" data-v="${v.v}">Restore</button>`}</div>`).join('')}</div>`}}
-function renderKpis(){const mrr=S.customers.reduce((n,id)=>n+PLANS[S.leads.find(b=>b.id===id).customer.plan].mo,0),setup=S.customers.reduce((n,id)=>n+PLANS[S.leads.find(b=>b.id===id).customer.plan].setup,0);
- const sent=S.leads.filter(b=>b.outreach.some(o=>o.status.startsWith('sent'))).length;
- $('#kpis').innerHTML=[['Businesses found',S.leads.length],['Sites built',S.leads.filter(b=>b.spec).length],['Awaiting approval',S.leads.filter(b=>b.stage==='approval').length],['Messages sent',sent],['Customers',S.customers.length],['MRR',aed(mrr)],['Setup revenue',aed(setup)],['Opt-outs',S.suppressed.length]].map(k=>`<div class="panel kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
- $('#log').innerHTML=S.events.map(x=>`<div><time>${x.t}</time><span class="pill">${x.agent}</span><span>${e(x.msg)}</span></div>`).join('')||'<p class="muted">No activity yet.</p>'}
-function calc(){const g=i=>+$('#'+i).value||0;const h=g('c1')*100,s=g('c2')*500,hc=g('c1')*g('c3'),ac=g('c2')*g('c4');$('#calcOut').innerHTML=[['Hosting revenue',h],['Website development revenue',s],['Direct hosting costs',-hc],['Acquisition and development costs',-ac],['Monthly contribution',h+s-hc-ac]].map(r=>`<div><span>${r[0]}</span><span style="white-space:nowrap">${r[1]<0?'− ':''}${aed(Math.abs(r[1]))}</span></div>`).join('')}
-function render(){renderLine();renderLeads();renderPreview();renderTabs();renderPane();renderKpis();save()}
+const mrr=()=>S.leads.filter(b=>b.customer).reduce((n,b)=>n+P().plans[b.customer.plan].mo,0);
+function renderWebsite(){const p=P();$('#heroTitle').innerHTML=e(p.hero.title).replace(/([^.\s]+\.)\s*$/,'<em>$1</em>');$('#heroSub').textContent=p.hero.sub;
+ $('#stats').innerHTML=[['Businesses found',S.leads.length],['Websites built',S.leads.filter(b=>b.spec).length],['Customers live',S.leads.filter(b=>b.customer).length],['Monthly recurring',aed(mrr())]].map(x=>`<div class="panel stat tilt"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+ $('#feat').innerHTML=FEAT.map(f=>`<div class="panel fcard tilt">${ico(f[0])}<h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('');
+ $('#prices').innerHTML=Object.entries(p.plans).map(([k,v],i)=>`<div class="panel price tilt ${i===0?'hot':''}"><span class="pill">${i===0?'Most popular · ':''}WEBZ ${e(v.n)}</span><b>${aed(v.setup)}</b><span class="muted">one-time, then <strong style="color:var(--ink)">${aed(v.mo)}/month</strong></span><ul>${v.f.map(x=>`<li>${e(x)}</li>`).join('')}</ul><button class="btn ${i?'ghost':''}" data-plan="${k}">Choose ${e(v.n)}</button></div>`).join('');
+ $('#addons').innerHTML=p.addons.map(a=>`<div><span>${e(a[0])}</span><b style="white-space:nowrap">${aed(a[1])}/mo</b></div>`).join('');
+ $('#sPlan').innerHTML=Object.entries(p.plans).map(([k,v])=>`<option value="${k}">WEBZ ${e(v.n)} · ${aed(v.setup)}</option>`).join('');
+ $('#signupBtn').disabled=!p.sw.signup;$('#signupBtn').textContent=p.sw.signup?'Build my free preview':'Sign-up is paused';bindTilt()}
+function renderDrive(){const c=[S.leads.length,S.leads.filter(b=>b.spec).length,S.leads.filter(b=>b.outreach.length).length,S.leads.filter(b=>b.customer).length,S.leads.filter(live).length,S.leads.filter(b=>b.customer&&b.versions.length>1).length],b=cur();
+ $('#line').innerHTML=['FIND','BUILD','SELL','PAY','LIVE','EDIT'].map((s,i)=>`<div class="st ${b&&stageIdx(b.stage)===i?'on':''}"><span>${s}</span><b>${c[i]}</b></div>`).join('');
+ $('#leads').innerHTML=S.leads.map(x=>{const st=S.suppressed.includes(x.id)?'suppressed':x.stage;return`<button class="lead ${x.id===sel?'sel':''}" data-id="${x.id}"><span class="n">${e(x.name)}</span><span class="m">${e(x.city)} · <span class="pill ${pillFor(st)}">${e(st)}</span></span><span class="sc">${x.score}</span></button>`}).join('');
+ $$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));if(!b)return;
+ $('#selHead').innerHTML=`<h3>${e(b.name)}</h3><p class="muted" style="font-size:13px">${e(b.category)} · ${e(b.city)} · score ${b.score}</p>`;
+ if(S.suppressed.includes(b.id)){$('#dScreen').innerHTML='<div class="empty">Opted out. The preview was deleted and this business will never be contacted again.</div>'}
+ else mount($('#dScreen'),$('#dUrl'),b,`No website yet for <b>${e(b.name)}</b>.<br><br>${b.status==='modern'?'This business already has a modern site, so WEBZ skips it.':'<button class="btn" data-act="build">Build website</button>'}`);
+ const Pn=$('#pane'),sup=S.suppressed.includes(b.id);
+ if(tab==='audit'){const a=audit(b);Pn.innerHTML=`<h3>Website check</h3><p class="muted" style="margin-top:4px">Result: <span class="pill ${b.status==='modern'?'ok':b.status==='outdated'?'warn':'bad'}">${b.status}</span></p><div class="checks">${a.reasons.map(r=>`<div class="chk"><b>${b.status==='modern'?'✓':'•'}</b>${e(r)}</div>`).join('')}</div>${a.existing?`<p class="note">The redesign keeps their real title, description and brand colour <span class="pill" style="background:${e(a.existing.theme)};color:#fff">${e(a.existing.theme)}</span></p>`:''}<p style="margin-top:12px"><b>Opportunity score ${b.score}/100</b></p><p class="note">Website status + Google reviews + rating + a permitted way to contact them.</p>${!b.spec&&b.status!=='modern'&&!sup?'<button class="btn" data-act="build" style="margin-top:12px">Build website</button>':''}`}
+ if(tab==='sell'){const o=b.outreach[0],g=gate(b);Pn.innerHTML=!b.spec?'<p class="muted">Build the website first.</p>':o?`<h3>${e(o.subject)}</h3><p class="muted" style="margin:4px 0 10px">${e(o.channel)} → ${e(o.target)} · <span class="pill ${o.status.startsWith('sent')?'ok':'warn'}">${e(o.status)}</span></p><div class="msg">${e(o.body)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${o.status==='awaiting approval'?'<button class="btn ok" data-act="approve">Approve and send</button>':''}${sup?'':'<button class="btn ghost" data-act="unsub">Simulate: business clicks unsubscribe</button>'}</div><p class="note">Simulated: nothing is actually sent from this demo.</p>`:`<h3>Safety checks before sending</h3><div class="checks">${g.map(x=>`<div class="chk"><b style="color:var(${x[0]?'--ok':'--bad'})">${x[0]?'✓':'✕'}</b>${e(x[1])}</div>`).join('')}</div>${sup?'':`<button class="btn" data-act="queue" ${g.every(x=>x[0])?'':'disabled'}>Prepare message</button>`}`}
+ if(tab==='pay'){if(!b.spec){Pn.innerHTML='<p class="muted">Build the website first.</p>';return}if(b.customer){const p=P().plans[b.customer.plan];Pn.innerHTML=`<h3>Paid · WEBZ ${e(p.n)}</h3><div class="checks"><div class="chk"><b>✓</b>Setup fee ${aed(p.setup)} collected</div><div class="chk"><b>✓</b>${aed(p.mo)}/month subscription active</div><div class="chk"><b>✓</b>Site live with SSL and CDN, preview banner removed</div><div class="chk"><b>✓</b>Welcome email and portal link sent</div></div><button class="btn" data-go="customer">Open the customer view →</button>`;return}
+  Pn.innerHTML=`<h3>Make this website yours</h3><p class="muted" style="margin-top:4px">What ${e(b.name)} sees after opening the preview.</p><div class="plans">${Object.entries(P().plans).map(([k,p])=>`<button class="plan ${plan===k?'on':''}" data-p="${k}"><span class="pill">${e(p.n)}</span><b>${aed(p.setup)}</b><span class="muted" style="font-size:13px">+ ${aed(p.mo)}/mo</span></button>`).join('')}</div><button class="btn ok" data-act="pay" ${sup?'disabled':''}>Pay ${aed(P().plans[plan].setup+P().plans[plan].mo)} with test card</button><span class="note" style="margin-left:10px">Simulated checkout</span>`}}
+function renderCustomer(){const C=$('#cust'),b=S.leads.find(x=>x.id===S.cust)||S.leads.find(x=>x.customer);
+ if(!b){C.innerHTML=`<h2>Customer view</h2><div style="margin-top:16px">${help('Shows what a paying customer sees after they buy: their website, edits, invoices and domain.','Create a demo customer, or pay for a site in the Test drive.')}</div><div class="panel pane" style="text-align:center;padding:40px"><p class="muted">No customers yet in this demo.</p><button class="btn" data-act="democust" style="margin-top:14px">Create a demo customer</button></div>`;return}
+ S.cust=b.id;const p=P().plans[b.customer.plan],custs=S.leads.filter(x=>x.customer);
+ C.innerHTML=`<div class="bar"><div><h2>${e(b.name)}</h2><p class="muted">Customer portal · signed in as ${e(b.customer.email)}</p></div>${custs.length>1?`<select id="custSel" style="width:auto">${custs.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${e(x.name)}</option>`).join('')}</select>`:''}</div>
+ ${help('Your website, how it is doing, and every change, invoice and setting in one place.','Type a change in Ask WEBZ AI and press Publish. Use Versions to undo.')}
+ <div class="kpis">${kpi('Status','<span style="color:var(--ok)">● Live</span>')}${kpi('Plan',`WEBZ ${e(p.n)}`)}${kpi('Monthly',aed(p.mo))}${kpi('Visitors (sample)',(1200+b.score*17).toLocaleString())}${kpi('Enquiries (sample)',8+b.reviews%23)}</div>
+ <div class="cgrid"><div><div class="bar"><h3>My website</h3><div class="seg" data-dev="cDev"><button class="on" data-v="desk">Desktop</button><button data-v="phone">Phone</button></div></div>
+ <div class="device" id="cDev"><div class="chrome"><i></i><i></i><i></i><div class="url" id="cUrl"></div></div><div class="screen" id="cScreen"></div></div></div>
+ <div style="display:grid;gap:14px"><div class="panel pane"><h3>Ask WEBZ AI</h3><p class="muted" style="font-size:14px;margin-top:4px">Say what to change. It updates on the left.</p><form id="editForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="editIn" placeholder="add Home visits" style="flex:1;min-width:180px"><button class="btn">Publish</button></form>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${['add Home visits','colour to navy','headline to Gentle care, close to home','phone to +971 50 555 0199','button to Book online'].map(x=>`<button class="btn sm ghost" data-ex="${e(x)}">${e(x)}</button>`).join('')}</div></div>
+ <div class="panel pane"><h3>Versions</h3><div class="checks">${b.versions.slice().reverse().slice(0,6).map(v=>`<div class="chk" style="justify-content:space-between;align-items:center"><span>v${v.v} · ${e(v.note)}</span>${v.v===b.versions.length?'<span class="pill ok">current</span>':`<button class="btn sm ghost" data-rb="${v.v}">Restore</button>`}</div>`).join('')}</div></div>
+ <div class="panel pane"><h3>My domain</h3><form id="domForm" style="display:flex;gap:8px;margin-top:8px"><input id="domIn" placeholder="www.mybusiness.ae" value="${e(b.domain||'')}"><button class="btn sm">Connect</button></form><p class="note">${b.domain?`✓ ${e(b.domain)} connected. SSL issued automatically.`:'Point your domain to WEBZ and we handle DNS and SSL.'}</p></div>
+ <div class="panel pane"><h3>Invoices</h3><div class="scroll"><table>${b.customer.invoices.map(i=>`<tr><td>${i.d}</td><td>${e(i.what)}</td><td style="white-space:nowrap;text-align:right">${aed(i.amt)}</td></tr>`).join('')}</table></div><p class="note">Next charge: ${aed(p.mo)} in 30 days.</p></div>
+ <div class="panel pane"><h3>Need help?</h3><form id="tkForm" style="display:grid;gap:8px;margin-top:8px"><input id="tkIn" placeholder="Describe the problem"><button class="btn sm ghost">Send to support</button></form>${b.customer.tickets.map(t=>`<p class="note">✓ ${e(t)}: received, the AI assistant replied by email.</p>`).join('')}</div></div></div>`;
+ mount($('#cScreen'),$('#cUrl'),b,'')}
+function renderAdmin(screen){const A=$('#adm'),p=S.settings.draft,pub=P();
+ $('#side').innerHTML=ADM.map(a=>`<button class="${a[0]===screen?'on':''}" data-go="admin-${a[0]}">${ico(a[2],a[0]===screen?'on':'')}${a[1]}</button>`).join('');
+ $('#chips').innerHTML=ADM.map(a=>`<button class="${a[0]===screen?'on':''}" data-go="admin-${a[0]}">${a[1]}</button>`).join('');
+ const meta=ADM.find(a=>a[0]===screen),awaiting=S.leads.filter(b=>b.stage==='approval');let h=`<h2 style="margin-bottom:14px">${meta[1]}</h2>`;
+ if(screen==='checklist'){const T=[['Daily','Approve or reject waiting messages',`${awaiting.length} waiting`,'approvals'],['Daily','Check data sync is green','','sync'],['Daily','Look at agent activity for errors','','overview'],['Weekly','Review new businesses found','','pipeline'],['Weekly','Check prices and feature switches','','settings'],['Weekly','Check profitability','','profit'],['Monthly','Read the audit log','','audit'],['Monthly','Review the full screen list','','library']];
+  h+=help('Your to-do list for running WEBZ. Most work is automatic; these are the few checks for you.','Tick each task when done. Press Open to go straight to the right screen.')+['Daily','Weekly','Monthly'].map(g=>`<div class="panel pane" style="margin-bottom:12px"><h3>${g}</h3>${T.filter(t=>t[0]===g).map(t=>{const k=t[1],d=S.tasks[k];return`<div class="task ${d?'done':''}"><input type="checkbox" data-task="${e(k)}" ${d?'checked':''} aria-label="${e(k)}"><span>${e(k)} ${t[2]?`<span class="pill warn">${t[2]}</span>`:''}</span><button class="btn sm ghost" data-go="admin-${t[3]}">Open</button></div>`}).join('')}</div>`).join('')}
+ if(screen==='overview'){h+=help('The main numbers for the business and what the AI agents are doing right now.','Check the numbers. Press Pause if anything looks wrong; press Run cycle to work now.')+`<div class="kpis">${kpi('Monthly recurring',aed(mrr()))}${kpi('Customers',S.leads.filter(b=>b.customer).length)}${kpi('Businesses found',S.leads.length)}${kpi('Sites built',S.leads.filter(b=>b.spec).length)}${kpi('Waiting approval',awaiting.length)}${kpi('Opt-outs',S.suppressed.length)}</div>
+  <div class="panel pane" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span><span class="dot" style="color:${S.paused?'var(--warn)':'var(--ok)'}"></span>Autopilot is <b>${S.paused?'paused':'running'}</b> · every ${S.sync.every} minutes</span><span style="display:flex;gap:8px"><button class="btn sm" data-act="cycle">Run cycle now</button><button class="btn sm ${S.paused?'ok':'bad'}" data-act="pause">${S.paused?'Resume':'Pause autopilot'}</button></span></div>
+  <div class="panel pane"><h3>AIXO agent activity</h3><div class="log">${S.events.map(x=>`<div><time>${x.t}</time><span class="pill">${x.agent}</span><span>${e(x.msg)}</span></div>`).join('')}</div></div>`}
+ if(screen==='approvals'){h+=help('Messages WEBZ prepared that wait for your OK before they go out.','Read each message. Press Send to approve or Reject to stop it. Approve all sends every one.')+(awaiting.length?`<button class="btn ok" data-act="approveAll" style="margin-bottom:12px">Approve all (${awaiting.length})</button>`+awaiting.map(b=>{const o=b.outreach.find(x=>x.status==='awaiting approval');return`<div class="panel pane" style="margin-bottom:10px"><div class="bar"><div><h3>${e(b.name)}</h3><p class="muted" style="font-size:13px">${e(o.channel)} → ${e(o.target)}</p></div><span style="display:flex;gap:6px"><button class="btn sm ok" data-appr="${b.id}">Send</button><button class="btn sm ghost" data-rej="${b.id}">Reject</button></span></div><details><summary class="muted" style="cursor:pointer">${e(o.subject)}</summary><div class="msg" style="margin-top:8px">${e(o.body)}</div></details></div>`}).join(''):'<div class="panel pane"><p class="muted">Nothing waiting. Run an autopilot cycle in the Test drive or Overview.</p></div>')}
+ if(screen==='pipeline'){h+=help('Every business WEBZ found, how good an opportunity it is, and where it is in the sale.','Click Open to see the business in the Test drive.')+`<div class="panel pane scroll"><table><tr><th>Business</th><th>City</th><th>Website</th><th>Score</th><th>Stage</th><th></th></tr>${S.leads.slice().sort((a,b)=>b.score-a.score).map(b=>`<tr><td><b>${e(b.name)}</b></td><td>${e(b.city)}</td><td><span class="pill ${b.status==='modern'?'ok':b.status==='outdated'?'warn':'bad'}">${b.status}</span></td><td>${b.score}</td><td><span class="pill ${pillFor(b.stage)}">${e(S.suppressed.includes(b.id)?'suppressed':b.stage)}</span></td><td><button class="btn sm ghost" data-open="${b.id}">Open</button></td></tr>`).join('')}</table></div>`}
+ if(screen==='sync'){const age=(Date.now()-S.sync.last)/60000,green=S.sync.every>0&&age<S.sync.every*1.5,next=S.sync.every?new Date(S.sync.last+S.sync.every*60000).toLocaleTimeString('en-GB',{timeStyle:'short'}):'paused';
+  h+=help('Shows whether WEBZ is finding new businesses on schedule from Google.','Green means all good. Amber means it is late or paused: press Run sync now or change the schedule.')+`<div class="panel pane" style="margin-bottom:12px"><div class="kpis" style="margin:0">${kpi('Status',`<span style="color:${green?'var(--ok)':'var(--warn)'}"><span class="dot"></span>${green?'Green':'Amber'}</span>`)}${kpi('Last sync',`${Math.round(age)} min ago`)}${kpi('Next sync',next)}${kpi('Source','Google Places')}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px"><div style="width:220px"><label for="syncEvery">Schedule</label><select id="syncEvery">${[[15,'Every 15 minutes'],[30,'Every 30 minutes'],[60,'Every hour'],[1440,'Once a day'],[0,'Paused']].map(o=>`<option value="${o[0]}" ${S.sync.every===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div><button class="btn" data-act="sync">Run sync now</button></div></div>
+  <div class="panel pane scroll"><h3>Sync history</h3><table><tr><th>Time</th><th>Found</th><th>New</th><th>Already known</th><th>Result</th></tr>${S.sync.history.map(r=>`<tr><td>${r.t}</td><td>${r.found}</td><td>${r.added}</td><td>${r.dupes}</td><td><span class="pill ok">OK</span></td></tr>`).join('')}</table><p class="note">Demo data: sync adds sample businesses.</p></div>`}
+ if(screen==='settings'){const dirty=JSON.stringify(p)!==JSON.stringify(pub);
+  h+=help('Everything shown on the public website: prices, add-ons, headline and which features are on.','Change any value, then press Save and publish. Reset to defaults puts back the original values.')+
+  `<div class="panel pane" style="margin-bottom:12px"><h3>Website headline</h3><div style="display:grid;gap:10px;margin-top:10px"><div><label for="hTitle">Headline</label><input id="hTitle" data-set="hero.title" value="${e(p.hero.title)}"></div><div><label for="hSub">Sub-heading</label><textarea id="hSub" data-set="hero.sub">${e(p.hero.sub)}</textarea></div></div></div>
+  <div class="panel pane scroll ptable" style="margin-bottom:12px"><h3>Plans</h3><table><tr><th>Plan</th><th>One-time (AED)</th><th>Monthly (AED)</th></tr>${Object.entries(p.plans).map(([k,v])=>`<tr><td><b>WEBZ ${e(v.n)}</b></td><td><input type="number" min="0" id="ps-${k}" data-set="plans.${k}.setup" value="${v.setup}"></td><td><input type="number" min="0" id="pm-${k}" data-set="plans.${k}.mo" value="${v.mo}"></td></tr>`).join('')}</table></div>
+  <div class="panel pane scroll ptable" style="margin-bottom:12px"><h3>Add-ons</h3><table><tr><th>Add-on</th><th>Monthly (AED)</th></tr>${p.addons.map((a,i)=>`<tr><td>${e(a[0])}</td><td><input type="number" min="0" id="ad-${i}" data-set="addons.${i}.1" value="${a[1]}"></td></tr>`).join('')}</table></div>
+  <div class="panel pane" style="margin-bottom:12px"><h3>Feature switches</h3>${Object.entries(SWLABEL).map(([k,l])=>`<div class="sw"><span>${l[0]}<small>${l[1]}</small></span><label class="tog"><input type="checkbox" id="sw-${k}" data-sw="${k}" ${p.sw[k]?'checked':''} aria-label="${l[0]}"><i></i></label></div>`).join('')}
+  <div class="row2" style="margin-top:12px"><div><label for="cap">Daily message limit</label><input type="number" min="0" id="cap" data-set="dailyCap" value="${p.dailyCap}"></div><div><label for="ctry">Countries allowed (codes)</label><input id="ctry" data-set="countries" value="${e(p.countries)}"></div></div></div>
+  <div class="panel savebar"><span>${dirty?'<span class="pill warn">Unsaved changes</span>':'<span class="pill ok">Website is up to date</span>'}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="defaults">Reset to defaults</button><button class="btn" data-act="publish" ${dirty?'':'disabled'}>Save and publish</button></span></div>`}
+ if(screen==='audit'){h+=help('A permanent record of every change the super admin made.','Read it to check who changed what and when. Nothing here can be edited.')+`<div class="panel pane scroll"><table><tr><th>When</th><th>Who</th><th>Change</th><th>From</th><th>To</th></tr>${S.audit.map(a=>`<tr><td style="white-space:nowrap">${e(a.t)}</td><td>${e(a.who)}</td><td>${e(a.what)}</td><td class="muted">${e(a.from)}</td><td>${e(a.to)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">No changes yet. Edit something in Prices and features and press Save and publish.</td></tr>'}</table></div>`}
+ if(screen==='profit'){h+=help('Estimates monthly profit from hosting and new websites.','Change the four numbers. The result updates as you type.')+`<div class="panel pane"><div class="row2"><div><label for="c1">Active hosting customers</label><input id="c1" type="number" value="1000"></div><div><label for="c2">New websites this month</label><input id="c2" type="number" value="100"></div><div><label for="c3">Hosting cost per site (AED)</label><input id="c3" type="number" value="10"></div><div><label for="c4">Cost to win each new site (AED)</label><input id="c4" type="number" value="100"></div></div><div class="kpis" id="calcOut" style="margin-top:16px"></div><p class="note">Uses the published START prices (${aed(pub.plans.start.setup)} + ${aed(pub.plans.start.mo)}/month). Before tax, payment fees, churn and payroll.</p></div>`}
+ if(screen==='library'){const rows=[['Website','Public site: 3D hero, intro reel, products, pricing, sign-up','website'],['Test drive','Runs the WEBZ pipeline on sample businesses','drive'],['Customer view','What a paying customer sees: site, AI edits, invoices, domain','customer'],...ADM.map(a=>['Admin · '+a[1],a[3],'admin-'+a[0]])];
+  h+=help('A list of every screen in WEBZ and what it is for.','Press Open to go to any screen.')+`<div class="panel pane scroll"><table><tr><th>Screen</th><th>What it does</th><th></th></tr>${rows.map(r=>`<tr><td><b>${e(r[0])}</b></td><td class="muted">${e(r[1])}</td><td><button class="btn sm ghost" data-go="${r[2]}">Open</button></td></tr>`).join('')}</table></div>`}
+ A.innerHTML=h;if(screen==='profit')calc()}
+function calc(){const g=i=>+$('#'+i).value||0,st=P().plans.start,hr=g('c1')*st.mo,s=g('c2')*st.setup,hc=g('c1')*g('c3'),ac=g('c2')*g('c4');$('#calcOut').innerHTML=kpi('Hosting revenue',aed(hr))+kpi('Website revenue',aed(s))+kpi('Direct costs',aed(hc+ac))+kpi('Monthly contribution',`<span style="color:var(--ok)">${aed(hr+s-hc-ac)}</span>`)}
+function renderNav(route){const v=route.split('-')[0];
+ $('#links').innerHTML=VIEWS.map(x=>`<button class="${x[0]===v?'on':''}" data-go="${x[0]}">${x[1]}</button>`).join('');
+ $('#tabbar').innerHTML=VIEWS.map(x=>`<button class="${x[0]===v?'on':''}" data-go="${x[0]}">${ico(x[2])}${x[1]}</button>`).join('')+`<button data-act="more">${ico('more')}More</button>`;
+ $$('#tabbar button.on').forEach(b=>b.firstChild.classList.add('on'))}
+function sheet(){$('#sheetBox').innerHTML=`<div class="bar"><h3 style="margin:0;color:var(--ink);font-size:17px">All sections</h3><button class="btn sm ghost" data-act="close">Close</button></div><h3>Website</h3><div class="sgrid">${[['reel','Intro reel','play'],['pricing','Pricing','card'],['signup','Sign up','spark']].map(x=>`<button data-scroll="${x[0]}">${ico(x[2])}${x[1]}</button>`).join('')}</div><h3>App</h3><div class="sgrid">${VIEWS.map(x=>`<button data-go="${x[0]}">${ico(x[2])}${x[1]}</button>`).join('')}</div><h3>Admin</h3><div class="sgrid">${ADM.map(a=>`<button data-go="admin-${a[0]}">${ico(a[2])}${a[1]}</button>`).join('')}</div>`;$('#sheet').hidden=false}
+let route='website';
+function go(r,push=true){route=r||'website';const v=route.split('-')[0];if(!VIEWS.some(x=>x[0]===v))route='website';
+ $$('.view').forEach(s=>s.hidden=s.id!=='v-'+route.split('-')[0]);$('#sheet').hidden=true;if(push&&location.hash!=='#'+route)history.replaceState(null,'','#'+route);render();scrollTo({top:0})}
+function render(){const v=route.split('-')[0];renderNav(route);if(v==='website')renderWebsite();if(v==='drive')renderDrive();if(v==='customer')renderCustomer();if(v==='admin')renderAdmin(route.split('-')[1]||'checklist');save()}
+function bindTilt(){if(reduce||matchMedia('(hover: none)').matches)return;$$('.tilt').forEach(el=>{el.onpointermove=ev=>{const r=el.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;el.style.transform=`perspective(700px) rotateX(${-y*9}deg) rotateY(${x*11}deg) translateZ(6px)`};el.onpointerleave=()=>el.style.transform=''})}
+const setPath=(o,path,val)=>{const k=path.split('.');let t=o;for(let i=0;i<k.length-1;i++)t=t[k[i]];t[k.at(-1)]=val};
+const getPath=(o,path)=>path.split('.').reduce((t,k)=>t?.[k],o);
 
-// ---- events ----
-document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const b=cur();
- if(t.dataset.id){sel=t.dataset.id;const x=cur();tab=x.customer?'portal':x.outreach.length?'sell':x.spec?'sell':'audit';render();if(innerWidth<900)$('#device').scrollIntoView({behavior:'smooth'});return}
- if(t.dataset.t){tab=t.dataset.t;renderTabs();renderPane();return}
- if(t.dataset.v&&t.closest('.seg')){view=t.dataset.v;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===t));renderPreview();return}
- if(t.dataset.p){plan=t.dataset.p;renderPane();return}
- if(t.id==='buildNow'||t.id==='buildNow2'){build(b);tab='sell';toast('Website built and passed QA');render()}
- if(t.id==='queue'){queue(b);toast(approval?'Waiting in the approval queue':'Sent (dry-run)');render()}
- if(t.id==='approve'){approve(b);toast('Approved and sent (dry-run)');render()}
- if(t.id==='unsub'){S.suppressed.push(b.id);b.stage='suppressed';b.outreach.forEach(o=>{if(o.status==='awaiting approval')o.status='cancelled'});log('SELL',`${b.name} opted out: email, domain and phone suppressed forever; preview deleted`);toast('Opt-out honoured');render()}
- if(t.id==='pay'){pay(b);tab='portal';toast('Payment received: site is live');render()}
- if(t.classList.contains('ex')){$('#editIn').value=t.textContent;$('#editForm').requestSubmit();return}
- if(t.classList.contains('rb')){const v=b.versions.find(x=>x.v===+t.dataset.v);b.spec=JSON.parse(JSON.stringify(v.spec));b.versions.push({v:b.versions.length+1,note:`Restored v${v.v}`,spec:JSON.parse(JSON.stringify(v.spec))});log('AI',`${b.name}: restored v${v.v}`);toast(`Restored v${v.v}`);render()}
- if(t.id==='cycle'){cycle();render()}
- if(t.id==='reset'){init();tab='audit';render();toast('Demo reset')}});
-document.addEventListener('submit',ev=>{ev.preventDefault();
- if(ev.target.id==='editForm'){const r=edit(cur(),$('#editIn').value);toast(r);render()}
- if(ev.target.id==='addForm'){const b=newLead({name:$('#fName').value.trim(),category:$('#fCat').value.trim(),city:$('#fCity').value.trim(),rating:+$('#fRating').value||null,reviews:+$('#fReviews').value||0,email:$('#fEmail').value.trim(),status:$('#fWeb').value,phone:'+971 4 555 0'+Math.floor(100+Math.random()*899)});
-  if(b.status==='outdated')b.html=OUTDATED_HTML.replace(/Golden Scissors Ladies Salon/g,b.name).replace(/#9d174d/,'');
-  S.leads.unshift(b);sel=b.id;tab='audit';log('FIND',`Added ${b.name}, website: ${b.status}, score ${b.score}`);ev.target.reset();render();toast('Business added and verified')}});
-$('#approval').addEventListener('change',ev=>{approval=ev.target.checked;log('AIXO',approval?'Approval queue switched on':'Fully autonomous sending switched on (within caps)');renderKpis()});
-['c1','c2','c3','c4'].forEach(i=>$('#'+i).addEventListener('input',calc));
+// ---------- events ----------
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset,b=cur();
+ if(d.go){go(d.go);return}
+ if(d.scroll){if(route!=='website')go('website');$('#sheet').hidden=true;setTimeout(()=>document.getElementById(d.scroll)?.scrollIntoView({behavior:reduce?'auto':'smooth'}),60);return}
+ if(d.plan){$('#sPlan').value=d.plan;document.getElementById('signup').scrollIntoView({behavior:'smooth'});return}
+ if(d.id){sel=d.id;const x=cur();tab=x.customer?'pay':x.spec?'sell':'audit';render();if(innerWidth<1000)$('#dDev').scrollIntoView({behavior:'smooth'});return}
+ if(d.open){sel=d.open;tab='audit';go('drive');return}
+ if(d.t){tab=d.t;renderDrive();return}
+ if(d.v&&t.parentElement.dataset.dev){$('#'+t.parentElement.dataset.dev).classList.toggle('phone',d.v==='phone');[...t.parentElement.children].forEach(x=>x.classList.toggle('on',x===t));return}
+ if(d.p){plan=d.p;renderDrive();return}
+ if(d.ex){$('#editIn').value=d.ex;$('#editForm').requestSubmit();return}
+ if(d.rb){const c=S.leads.find(x=>x.id===S.cust),v=c.versions.find(x=>x.v===+d.rb);c.spec=clone(v.spec);c.versions.push({v:c.versions.length+1,note:`Restored v${v.v}`,spec:clone(v.spec)});log('AI',`${c.name}: restored v${v.v}`);toast(`Restored v${v.v}`);render();return}
+ if(d.appr){approve(S.leads.find(x=>x.id===d.appr),true);toast('Sent (simulated)');render();return}
+ if(d.rej){const x=S.leads.find(y=>y.id===d.rej),o=x.outreach.find(y=>y.status==='awaiting approval');o.status='rejected';x.stage='not a fit';log('SELL',`Message to ${x.name} rejected by admin`);auditLog(`Rejected message to ${x.name}`);render();return}
+ const a=d.act;if(!a)return;
+ if(a==='more'){sheet();return}if(a==='close'){$('#sheet').hidden=true;return}
+ if(a==='build'){build(b);tab='sell';toast('Website built and passed quality checks')}
+ if(a==='queue'){queue(b);toast(P().sw.approval?'Waiting for approval in Admin':'Sent (simulated)')}
+ if(a==='approve'){approve(b);toast('Approved and sent (simulated)')}
+ if(a==='unsub'){S.suppressed.push(b.id);b.stage='suppressed';b.outreach.forEach(o=>{if(o.status==='awaiting approval')o.status='cancelled'});log('SELL',`${b.name} opted out: never contacted again, preview deleted`);toast('Opt-out honoured')}
+ if(a==='pay'){pay(b);toast('Payment received: the site is live')}
+ if(a==='cycle'){cycle()}
+ if(a==='pause'){S.paused=!S.paused;auditLog(S.paused?'Paused autopilot':'Resumed autopilot');log('AIXO',S.paused?'Autopilot paused by super admin':'Autopilot resumed')}
+ if(a==='approveAll'){S.leads.filter(x=>x.stage==='approval').forEach(x=>approve(x,true));toast('All approved and sent (simulated)')}
+ if(a==='sync'){const n=runSync(true);toast(n?`Sync found ${n} new business${n>1?'es':''}`:'Sync finished: nothing new')}
+ if(a==='reset'){init();tab='audit';toast('Demo reset')}
+ if(a==='democust'){const x=S.leads[0];if(!x.spec)build(x);plan='start';pay(x);toast('Demo customer created')}
+ if(a==='publish'){const dr=S.settings.draft,pub=S.settings.published,ch=[];
+  const walk=(o,base='')=>Object.keys(o).forEach(k=>{const p=base?base+'.'+k:k;if(o[k]&&typeof o[k]==='object')walk(o[k],p);else if(getPath(pub,p)!==o[k])ch.push([p,getPath(pub,p),o[k]])});walk(dr);
+  ch.forEach(c=>auditLog(`Changed ${c[0].replace(/^sw\./,'switch ').replace(/^plans\.(\w+)\.setup/,'$1 one-time price').replace(/^plans\.(\w+)\.mo/,'$1 monthly price').replace(/^addons\.(\d+)\.1/,(m,i)=>dr.addons[i][0]+' price')}`,c[1],c[2]));
+  S.settings.published=clone(dr);toast(`Published ${ch.length} change${ch.length===1?'':'s'} to the website`)}
+ if(a==='defaults'){S.settings.draft=clone(DEFAULTS);auditLog('Reset settings to defaults (draft)');toast('Defaults restored. Press Save and publish to apply')}
+ render()});
+document.addEventListener('input',ev=>{const t=ev.target;
+ if(t.dataset.set){const num=t.type==='number';setPath(S.settings.draft,t.dataset.set,num?Math.max(0,+t.value||0):t.value);const sb=$('.savebar');if(sb){const dirty=JSON.stringify(S.settings.draft)!==JSON.stringify(P());sb.firstElementChild.innerHTML=dirty?'<span class="pill warn">Unsaved changes</span>':'<span class="pill ok">Website is up to date</span>';sb.querySelector('[data-act=publish]').disabled=!dirty}save()}
+ if(['c1','c2','c3','c4'].includes(t.id))calc()});
+document.addEventListener('change',ev=>{const t=ev.target;
+ if(t.dataset.sw){S.settings.draft.sw[t.dataset.sw]=t.checked;renderAdmin('settings')}
+ if(t.dataset.task!==undefined){S.tasks[t.dataset.task]=t.checked;render()}
+ if(t.id==='syncEvery'){const o=S.sync.every;S.sync.every=+t.value;auditLog('Changed discovery sync schedule',o?`every ${o} min`:'paused',S.sync.every?`every ${S.sync.every} min`:'paused');render()}
+ if(t.id==='custSel'){S.cust=t.value;render()}});
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
+ if(f.id==='editForm'){toast(edit(S.leads.find(x=>x.id===S.cust),$('#editIn').value));render()}
+ if(f.id==='domForm'){const c=S.leads.find(x=>x.id===S.cust),dm=$('#domIn').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*/,'');if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(dm)){toast('That does not look like a domain');return}c.domain=dm;log('DNS',`${c.name}: ${dm} connected, SSL issued`);toast('Domain connected');render()}
+ if(f.id==='tkForm'){const c=S.leads.find(x=>x.id===S.cust),v=$('#tkIn').value.trim();if(!v)return;c.customer.tickets.push(v);log('AI',`Support request from ${c.name} answered`);toast('Support request sent');render()}
+ if(f.id==='signupForm'){if(!P().sw.signup)return;const b=newLead({name:$('#sName').value.trim(),category:$('#sCat').value.trim(),city:$('#sCity').value.trim(),email:$('#sEmail').value.trim(),status:'none',phone:'+971 4 555 0'+Math.floor(100+Math.random()*899)});
+  b.score=score(b);S.leads.unshift(b);build(b);if(!b.spec){b.spec=spec(b);b.versions=[{v:1,note:'Initial build',spec:clone(b.spec)}];b.stage='built'}log('FIND',`Website sign-up: ${b.name} asked for a preview`);plan=$('#sPlan').value;sel=b.id;tab='pay';f.reset();toast('Your preview is ready');go('drive')}});
+addEventListener('hashchange',()=>go(location.hash.slice(1),false));
 
-try{const s=JSON.parse(localStorage.getItem('webzDemo'));if(s&&s.leads)S=s}catch{}
-if(!S)init();sel=sel||S.leads[0].id;calc();render();
+// ---------- boot ----------
+try{const s=JSON.parse(localStorage.getItem('webzDemo2'));if(s&&s.leads&&s.settings)S=s}catch{}
+if(!S)init();sel=sel||S.leads[0].id;
+$('#g9').innerHTML='<i></i>'.repeat(24);$('#upb').innerHTML=[60,72,68,80,76,88,84,90,86,92,95,90].map((h,i)=>`<i style="height:${h}px;animation-delay:${i*.06}s"></i>`).join('');
+$('#segs').innerHTML=SCENES.map((s,i)=>`<i data-seg="${i}"><b></b></i>`).join('');
+$('#segs').onclick=ev=>{const i=ev.target.closest('[data-seg]');if(i)reelShow(+i.dataset.seg)};
+$('#rPrev').onclick=()=>reelShow(ri-1);$('#rNext').onclick=()=>reelShow(ri+1);$('#rPlay').onclick=()=>{rPlay=!rPlay;$('#rPlay').textContent=rPlay?'Pause':'Play'};$('#rPlay').textContent=rPlay?'Pause':'Play';
+reelShow(0);setInterval(reelTick,100);
+go(location.hash.slice(1)||'website',false);
+try{bgNeurons()}catch(err){}
+try{hero3d()}catch(err){console.warn('3D hero unavailable',err)}
 }
 </script>
