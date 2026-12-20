@@ -27,6 +27,7 @@ export function schemaSql(): string[] {
 export const MIGRATIONS: { version: number; name: string; up: string[] }[] = [
   { version: 1, name: "init_document_tables", up: schemaSql() },
   { version: 2, name: "jobs_runnable_index", up: [`CREATE INDEX IF NOT EXISTS ix_jobs_runnable ON jobs(json_extract(data, '$.status'), json_extract(data, '$.runAfter'))`] },
+  { version: 3, name: "billing_plans_subscriptions", up: schemaSql().filter((s) => /\b(plans|subscriptions)\b/.test(s)) },
 ];
 
 function bind(v: unknown): string | number | null {

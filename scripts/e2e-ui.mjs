@@ -16,8 +16,8 @@ page.on("pageerror", (e) => errors.push(String(e)));
 page.on("response", (r) => r.status() >= 400 && signedIn && errors.push(`HTTP ${r.status()} ${r.url()}`));
 
 await page.goto(BASE);
-await page.getByRole("button", { name: /Omar Farouk/ }).click();
-await page.waitForSelector(".agents");
+await page.getByRole("button", { name: /Layla Haddad/ }).click();
+await page.getByText("Here's what needs you today").waitFor();
 signedIn = true;
 await page.goto(`${BASE}/#demo`);
 const runBtn = page.getByRole("button", { name: /Run demo|Continue demo/ });
@@ -29,7 +29,7 @@ await page.getByText("0 duplicates created").waitFor({ timeout: 20_000 });
 console.log("replay: 0 duplicates");
 await page.screenshot({ path: `${OUT}/demo.png`, fullPage: true });
 
-const pages = ["overview", "campaigns", "research", "studio", "calendar", "approvals", "inbox", "analytics", "crm", "integrations", "jobs", "assets", "settings"];
+const pages = ["checklist", "overview", "campaigns", "research", "studio", "calendar", "approvals", "inbox", "analytics", "crm", "integrations", "jobs", "assets", "plans", "screens", "settings"];
 for (const p of pages) {
   await page.goto(`${BASE}/#${p}`);
   await page.waitForTimeout(900);
@@ -55,6 +55,21 @@ await page.getByRole("tab", { name: "Client results portal" }).click();
 await page.waitForTimeout(1200);
 await page.screenshot({ path: `${OUT}/client-portal.png`, fullPage: true });
 
+// Plans & Pricing: edit a draft, publish, buy through the simulated Stripe checkout
+await page.goto(`${BASE}/#plans`);
+await page.fill("#starter-price", "1799");
+await page.locator("article", { has: page.locator("#starter-price") }).getByRole("button", { name: "Save draft" }).click();
+await page.getByText("unpublished changes").first().waitFor();
+await page.getByRole("button", { name: /Save and publish/ }).click();
+await page.getByText("Published to Stripe and the website").waitFor({ timeout: 15_000 });
+const pub = await page.evaluate(() => fetch("/api/public/plans").then((r) => r.json()));
+if (pub[0].priceMinor !== 179900) throw new Error("published price not live");
+await page.screenshot({ path: `${OUT}/plans.png`, fullPage: true });
+await page.goto(`${BASE}/#checkout-sim/plink_growth`);
+await page.getByRole("button", { name: "Pay (simulated)" }).click();
+await page.getByText("Welcome to Pulse7").waitFor({ timeout: 10_000 });
+console.log("pricing: draft → publish → simulated purchase");
+
 // AIXO preview + confirm
 await page.goto(`${BASE}/#overview`);
 await page.fill("#aixo-input", "Hey AIXO, draft next week's logistics campaign");
@@ -71,10 +86,14 @@ await phone.context().addCookies(await page.context().cookies());
 for (const p of ["overview", "demo", "inbox", "customer", "assets", "settings"]) {
   await phone.goto(`${BASE}/#${p}`);
   await phone.waitForTimeout(900);
+  if (!(await phone.locator(".tabbar").isVisible())) errors.push(`phone ${p}: bottom tab bar not visible`);
   const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (overflow > 1) errors.push(`horizontal overflow on phone ${p}: ${overflow}px`);
   await phone.screenshot({ path: `${OUT}/phone-${p}.png`, fullPage: true });
 }
+await phone.getByRole("button", { name: "More" }).click();
+await phone.getByRole("dialog", { name: "All sections" }).waitFor();
+await phone.screenshot({ path: `${OUT}/phone-more.png` });
 await browser.close();
 if (errors.length) {
   console.error("UI errors:\n" + errors.join("\n"));

@@ -16,6 +16,7 @@ import { signSession, verifySession } from "./crypto.js";
 import { log } from "./logger.js";
 import { serverEngine } from "./ports.js";
 import { SqliteStore } from "./sqlite-store.js";
+import { StripeBilling } from "./stripe.js";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const WEB_DIR = resolve(here, "../web");
@@ -71,6 +72,14 @@ export function createHandler(engine: Engine) {
     res.setHeader("x-trace-id", traceId);
     res.setHeader("x-content-type-options", "nosniff");
     res.setHeader("referrer-policy", "same-origin");
+    const origin = req.headers.origin as string | undefined;
+    if (origin && path.startsWith("/api/public/") && (config.publicOrigins.includes(origin) || config.publicOrigins.includes("*"))) {
+      res.setHeader("access-control-allow-origin", origin);
+      res.setHeader("vary", "Origin");
+      res.setHeader("access-control-allow-headers", "content-type");
+      res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
+    }
+    if (req.method === "OPTIONS") return send(res, 204, "");
     try {
       if (path === "/healthz") return send(res, 200, { ok: true, store: engine.store.kind, llm: engine.deps.ports.llm.name, renderer: engine.deps.ports.renderer.name });
 
@@ -93,6 +102,28 @@ export function createHandler(engine: Engine) {
         const raw = await readBody(req);
         const provider = wh[1] === "fixture" ? (JSON.parse(raw).platform as string) : wh[1];
         return send(res, 200, engine.ingestWebhook(provider, raw, (req.headers["x-pulse7-signature"] as string) ?? null));
+      }
+
+      if (path === "/webhooks/stripe" && req.method === "POST") {
+        const raw = await readBody(req);
+        const billing = engine.deps.ports.billing;
+        if (!(billing instanceof StripeBilling)) throw new AppError("unsupported_capability", "Stripe is not configured on this server");
+        let ev;
+        try {
+          ev = billing.parseWebhook(raw, (req.headers["stripe-signature"] as string) ?? null);
+        } catch (e) {
+          throw new AppError("invalid_signature", e instanceof Error ? e.message : "Invalid Stripe signature");
+        }
+        return send(res, 200, engine.handleBillingEvent(ev));
+      }
+
+      // ---------------------------------------------------------------- public pricing and checkout (no session)
+      if (path.startsWith("/api/public/")) {
+        const raw = req.method === "GET" ? "" : await readBody(req);
+        let body: unknown;
+        try { body = raw ? JSON.parse(raw) : undefined; } catch { throw new AppError("validation_failed", "Body must be JSON"); }
+        const ctx = engine.ctxForUser(engine.store.find("user_roles", { workspaceId: engine.publicWorkspaceId, role: "owner" })[0]!.userId, traceId);
+        return send(res, 200, await dispatch(engine, req.method ?? "GET", path, Object.fromEntries(url.searchParams), body, ctx));
       }
 
       // ---------------------------------------------------------------- session

@@ -23,6 +23,7 @@ import { AnthropicLLM } from "./llm-anthropic.js";
 import { log } from "./logger.js";
 import { FfmpegRenderer, RemoteRenderer } from "./renderer-ffmpeg.js";
 import { LocalStorage } from "./storage-local.js";
+import { StripeBilling } from "./stripe.js";
 
 class UnsupportedAdapter implements SocialAdapter {
   readonly platform = "fixture" as const;
@@ -67,7 +68,7 @@ export async function serverPorts(store: Store): Promise<Ports> {
     sourceFeed: new FixtureSourceFeed(),
     social: (a) => (a.mode === "fixture" ? fixture : live[a.platform] ?? unsupported),
     calendar: new FixtureCalendar(store),
-    billing: new FixtureBilling(),
+    billing: config.stripeSecretKey ? new StripeBilling(config.stripeSecretKey, config.stripeWebhookSecret) : new FixtureBilling(),
     crm: new FixtureCrm(),
     webhookSecret: () => config.fixtureWebhookSecret,
     clock: { now: () => Date.now() },

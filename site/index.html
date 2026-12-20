@@ -202,6 +202,36 @@ section.band { padding-block: 96px; border-bottom: 1px solid var(--line); positi
 footer { padding-block: 34px; color: var(--ink-3); font-size: 13px; }
 footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
 
+
+/* intro reel */
+.reelbox { margin-top: 32px; border-radius: 26px; overflow: hidden; border: 1px solid var(--line); background: #000; aspect-ratio: 16 / 9; position: relative; box-shadow: 0 40px 120px -40px rgba(255, 92, 157, 0.5); }
+.reelbox video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.reelfallback { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.reelfallback canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.reelfallback div { position: relative; display: grid; gap: 8px; padding: 20px; }
+.reelfallback strong { font: 900 clamp(22px, 4vw, 44px) var(--display); }
+.reelfallback span { color: var(--ink-2); }
+/* checkout states */
+.thanks { margin-bottom: 26px; padding: 18px 20px; border-radius: 18px; border: 1px solid var(--teal); background: rgba(56, 242, 196, 0.1); font-size: 16px; }
+.thanks.err { border-color: var(--coral); background: rgba(255, 106, 74, 0.1); }
+.price .btn { justify-content: center; border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+.price .btn[aria-busy="true"] { opacity: 0.6; }
+.price .tag { font: 600 11px var(--mono); color: var(--teal); letter-spacing: 0.1em; text-transform: uppercase; }
+/* phone tab bar (owner standard) */
+.tile { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-size: 15px; background: var(--tile); box-shadow: 0 6px 14px -6px rgba(0,0,0,0.8), inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.45); text-shadow: 0 1px 1px rgba(0,0,0,0.35); }
+.tabbar { display: none; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--ink-2); text-decoration: none; background: none; border: 0; cursor: pointer; font-family: var(--body); }
+.tab:active .tile, .tab:focus-visible .tile { transform: translateY(-3px) scale(1.08); box-shadow: 0 12px 24px -8px rgba(0,0,0,0.8), 0 0 20px rgba(255,181,71,0.55); }
+.moresheet-back { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 40; display: flex; align-items: flex-end; }
+.moresheet-back[hidden] { display: none; }
+.moresheet { width: 100%; background: #0e0f1b; border-top-left-radius: 24px; border-top-right-radius: 24px; border: 1px solid var(--line); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.moresheet .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 16px; }
+.moregrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 6px; }
+@media (max-width: 640px) {
+  .tabbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 8px max(10px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); background: rgba(4,5,10,0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+  footer { padding-bottom: 96px; }
+}
+
 @media (max-width: 980px) {
   .machine, .journey { grid-template-columns: minmax(0, 1fr); }
   .plats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -234,7 +264,7 @@ footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space
 <nav class="top" aria-label="Main">
   <div class="wrap">
     <a class="logo" href="#top"><i><span>P7</span></i>Pulse7</a>
-    <div class="links"><a href="#how">How it works</a><a href="#journey">Customer journey</a><a href="#platforms">Platforms</a><a href="#agents">Agents</a><a href="#admin">Admin</a><a href="#pricing">Pricing</a></div>
+    <div class="links"><a href="#how">How it works</a><a href="#reel">Intro reel</a><a href="#journey">Customer journey</a><a href="#platforms">Platforms</a><a href="#agents">Agents</a><a href="#admin">Admin</a><a href="#pricing">Pricing</a></div>
     <span class="live-pill">Agents live</span>
   </div>
 </nav>
@@ -371,15 +401,25 @@ footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space
   </div>
 </section>
 
+<section class="band" id="reel">
+  <div class="wrap">
+    <span class="eyebrow">Intro reel · 30 seconds</span>
+    <h2>Watch Pulse7 run a campaign.</h2>
+    <div class="reelbox">
+      <video id="reelvid" src="media/pulse7-landscape-16x9.mp4" poster="media/pulse7-landscape-16x9-thumbnail.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="Pulse7 intro reel"></video>
+      <div class="reelfallback" id="reelfallback" hidden><canvas id="reelcanvas" aria-hidden="true"></canvas><div><strong>Seven agents. One growth loop.</strong><span>Research → video → six platforms → replies → booked meetings.</span></div></div>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="pricing">
   <div class="wrap">
+    <div class="thanks" id="thanks" hidden role="status"></div>
     <span class="eyebrow">Plans</span>
     <h2>Priced per brand. Cancel anytime.</h2>
-    <div class="prices">
-      <div class="price"><h3>Starter</h3><div class="amt">AED 1,499<small> / month</small></div><ul><li>1 brand, 3 platforms</li><li>12 videos a month</li><li>Assisted mode with approvals</li><li>Social inbox and CRM</li></ul><a class="btn" href="https://claude.ai/artifact/4aeZtjij9S3p5PhC6zsD2t" target="_blank" rel="noopener">Start with the demo</a></div>
-      <div class="price best"><h3>Growth</h3><div class="amt">AED 3,999<small> / month</small></div><ul><li>1 brand, all 6 platforms</li><li>40 videos a month, English and Arabic</li><li>Automated mode with your rules</li><li>Booking and payment links</li></ul><a class="btn hot" href="https://claude.ai/artifact/4aeZtjij9S3p5PhC6zsD2t" target="_blank" rel="noopener">Try it now ↗</a></div>
-      <div class="price"><h3>Agency</h3><div class="amt">Custom</div><ul><li>Unlimited brands and workspaces</li><li>Roles for reviewers and community managers</li><li>Your CRM, calendar and billing</li><li>Dedicated onboarding</li></ul><a class="btn" href="#top">Talk to Intelsity</a></div>
-    </div>
+    <p class="sub">Pay securely with Stripe. Card, Apple Pay and Google Pay where available.</p>
+    <div class="prices" id="prices" aria-live="polite"></div>
+    <p class="sim-note" id="paynote"></p>
   </div>
 </section>
 
@@ -392,8 +432,108 @@ footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space
   </div>
 </section>
 
+<nav class="tabbar" aria-label="Sections (phone)">
+  <a class="tab" href="#how"><span class="tile" style="--tile:linear-gradient(145deg,#8fb1ff,#4a5cff)">⚙</span>How</a>
+  <a class="tab" href="#reel"><span class="tile" style="--tile:linear-gradient(145deg,#ff9ac2,#e5397a)">▶</span>Reel</a>
+  <a class="tab" href="#journey"><span class="tile" style="--tile:linear-gradient(145deg,#7ff3e6,#1fb3b0)">📱</span>Journey</a>
+  <a class="tab" href="#pricing"><span class="tile" style="--tile:linear-gradient(145deg,#ffd27a,#ff8a3d)">★</span>Pricing</a>
+  <button class="tab" id="morebtn" aria-expanded="false"><span class="tile" style="--tile:linear-gradient(145deg,#f6f2ea,#a8a3b5)">☰</span>More</button>
+</nav>
+<div class="moresheet-back" id="moresheet" hidden>
+  <div class="moresheet" role="dialog" aria-label="All sections">
+    <div class="grab"></div>
+    <div class="moregrid">
+      <a class="tab" href="#top"><span class="tile" style="--tile:linear-gradient(145deg,#ffd27a,#ff6a4a)">⌂</span>Top</a>
+      <a class="tab" href="#how"><span class="tile" style="--tile:linear-gradient(145deg,#8fb1ff,#4a5cff)">⚙</span>How it works</a>
+      <a class="tab" href="#reel"><span class="tile" style="--tile:linear-gradient(145deg,#ff9ac2,#e5397a)">▶</span>Intro reel</a>
+      <a class="tab" href="#journey"><span class="tile" style="--tile:linear-gradient(145deg,#7ff3e6,#1fb3b0)">📱</span>Journey</a>
+      <a class="tab" href="#platforms"><span class="tile" style="--tile:linear-gradient(145deg,#b5f58a,#3fae2a)">◎</span>Platforms</a>
+      <a class="tab" href="#agents"><span class="tile" style="--tile:linear-gradient(145deg,#d3a8ff,#8a4dff)">7</span>Agents</a>
+      <a class="tab" href="#admin"><span class="tile" style="--tile:linear-gradient(145deg,#a9c8ff,#5b7cff)">▦</span>Admin</a>
+      <a class="tab" href="#pricing"><span class="tile" style="--tile:linear-gradient(145deg,#ffd27a,#ff8a3d)">★</span>Pricing</a>
+    </div>
+  </div>
+</div>
+
 <footer><div class="wrap"><span>Pulse7 by Intelsity · Asia/Dubai</span><span>Demo figures are simulated. Platform names belong to their owners.</span></div></footer>
 
+<script>window.PULSE7_CONFIG = /*PULSE7_CONFIG*/{}/*END_PULSE7_CONFIG*/;</script>
+<script>
+(() => {
+  // ---------- pricing + Stripe checkout ----------
+  const here = location.href.split(/[?#]/)[0];
+  const DEFAULT_PLANS = [
+    { key: "starter", name: "Starter", tagline: "For one brand getting started", priceMinor: 149900, currency: "AED", interval: "month", features: ["1 brand, 3 platforms", "12 videos a month", "Assisted mode with approvals", "Social inbox and CRM"], highlighted: false, contactOnly: false, ctaLabel: "Start Starter", paymentLinkUrl: null },
+    { key: "growth", name: "Growth", tagline: "All six platforms, fully automated", priceMinor: 399900, currency: "AED", interval: "month", features: ["1 brand, all 6 platforms", "40 videos a month, English and Arabic", "Automated mode with your rules", "Booking and payment links"], highlighted: true, contactOnly: false, ctaLabel: "Start Growth", paymentLinkUrl: null },
+    { key: "agency", name: "Agency", tagline: "Many brands, your own systems", priceMinor: 0, currency: "AED", interval: "month", features: ["Unlimited brands and workspaces", "Roles for reviewers and community managers", "Your CRM, calendar and billing", "Dedicated onboarding"], highlighted: false, contactOnly: true, ctaLabel: "Talk to Intelsity", paymentLinkUrl: null },
+  ];
+  const CFG = Object.assign({ api: "", successUrl: here + "?checkout=success", cancelUrl: here + "?checkout=cancelled#pricing", contactUrl: "https://intelsity.com/contact", demoUrl: "https://claude.ai/artifact/4aeZtjij9S3p5PhC6zsD2t", plans: DEFAULT_PLANS, source: "website" }, window.PULSE7_CONFIG || {});
+  const money = (m, c) => { try { return new Intl.NumberFormat("en-US", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(m / 100); } catch { return `${c} ${(m / 100).toFixed(0)}`; } };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const pricesEl = document.getElementById("prices"), note = document.getElementById("paynote");
+  function render(plans, live) {
+    pricesEl.innerHTML = plans.map((p) => `
+      <div class="price${p.highlighted ? " best" : ""}">
+        ${p.highlighted ? '<span class="tag">Most popular</span>' : ""}
+        <h3>${esc(p.name)}</h3>
+        <div class="amt">${p.contactOnly ? "Custom" : money(p.priceMinor, p.currency)}${p.contactOnly ? "" : `<small> / ${p.interval}</small>`}</div>
+        <p style="margin:0;color:var(--ink-2);font-size:14px">${esc(p.tagline || "")}</p>
+        <ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+        <button class="btn${p.highlighted ? " hot" : ""}" data-plan="${esc(p.key)}">${esc(p.ctaLabel || "Buy now")}${p.contactOnly ? "" : " →"}</button>
+      </div>`).join("");
+    note.textContent = live === "api" ? "Secure checkout by Stripe. Prices set in the Pulse7 admin." : plans.some((p) => p.paymentLinkUrl && !p.paymentLinkUrl.startsWith("#")) ? "Secure checkout by Stripe." : "Online checkout opens once Stripe is connected. Until then, buttons open the live demo.";
+    pricesEl.querySelectorAll("button[data-plan]").forEach((b) => b.addEventListener("click", () => buy(plans.find((p) => p.key === b.dataset.plan), b)));
+  }
+  async function buy(plan, btn) {
+    if (plan.contactOnly) { window.open(CFG.contactUrl, "_blank", "noopener"); return; }
+    btn.setAttribute("aria-busy", "true");
+    try {
+      if (CFG.api) {
+        const r = await fetch(`${CFG.api}/api/public/checkout`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ planKey: plan.key, successUrl: CFG.successUrl, cancelUrl: CFG.cancelUrl, source: CFG.source }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error?.message || "Checkout is unavailable right now");
+        location.href = d.url.startsWith("#") ? `${CFG.demoUrl}${d.url}` : d.url;
+        return;
+      }
+      if (plan.paymentLinkUrl && !plan.paymentLinkUrl.startsWith("#")) { location.href = plan.paymentLinkUrl; return; }
+      window.open(CFG.demoUrl, "_blank", "noopener");
+    } catch (e) {
+      showThanks(`Checkout could not start: ${e.message}. Please try again in a minute.`, true);
+    } finally { btn.removeAttribute("aria-busy"); }
+  }
+  function showThanks(html, err) { const t = document.getElementById("thanks"); t.innerHTML = html; t.className = `thanks${err ? " err" : ""}`; t.hidden = false; }
+  render(CFG.plans, "static");
+  if (CFG.api) fetch(`${CFG.api}/api/public/plans`).then((r) => (r.ok ? r.json() : null)).then((plans) => { if (Array.isArray(plans) && plans.length) render(plans, "api"); }).catch(() => {});
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("checkout") === "success") {
+    showThanks("<strong>Payment received. Welcome to Pulse7!</strong><br>Your receipt is on its way from Stripe, and the Intelsity team will email your login within one business day.");
+    const sid = qs.get("session_id");
+    if (CFG.api && sid) fetch(`${CFG.api}/api/public/checkout/${encodeURIComponent(sid)}`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) showThanks(`<strong>Payment received. Welcome to Pulse7 ${esc(d.planName)}!</strong><br>${money(d.amountMinor, d.currency)} a month. Your receipt is on its way from Stripe.`); }).catch(() => {});
+    setTimeout(() => document.getElementById("pricing").scrollIntoView(), 300);
+  } else if (qs.get("checkout") === "cancelled") showThanks("Checkout was cancelled. Nothing was charged. You can pick a plan whenever you're ready.");
+
+  // ---------- intro reel: fall back to a live canvas when the video file is not deployed ----------
+  const vid = document.getElementById("reelvid");
+  vid.addEventListener("error", () => { vid.hidden = true; document.getElementById("reelfallback").hidden = false; startReelCanvas(); }, { once: true });
+  function startReelCanvas() {
+    const c = document.getElementById("reelcanvas"), x = c.getContext("2d");
+    const cols = ["#38f2c4", "#ff5c9d", "#e8eaf2", "#ff6a4a", "#5d8cff", "#ffb547"];
+    let t = 0;
+    (function f() {
+      const d = Math.min(2, devicePixelRatio || 1); const W = c.clientWidth, H = c.clientHeight;
+      if (c.width !== W * d) { c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); }
+      t += 0.016; x.fillStyle = "rgba(4,5,10,0.25)"; x.fillRect(0, 0, W, H);
+      for (let i = 0; i < 6; i++) { const a = t * 0.4 + (i / 6) * Math.PI * 2, r = Math.min(W, H) * 0.34; const px = W / 2 + Math.cos(a) * r, py = H / 2 + Math.sin(a) * r * 0.7; x.strokeStyle = cols[i] + "55"; x.beginPath(); x.moveTo(W / 2, H / 2); x.lineTo(px, py); x.stroke(); x.fillStyle = cols[i]; x.beginPath(); x.arc(px, py, 10, 0, 7); x.fill(); const p = (t * 0.6 + i * 0.17) % 1; x.beginPath(); x.arc(W / 2 + (px - W / 2) * p, H / 2 + (py - H / 2) * p, 3, 0, 7); x.fill(); }
+      requestAnimationFrame(f);
+    })();
+  }
+
+  // ---------- phone More sheet ----------
+  const sheet = document.getElementById("moresheet"), more = document.getElementById("morebtn");
+  more.addEventListener("click", () => { sheet.hidden = !sheet.hidden; more.setAttribute("aria-expanded", String(!sheet.hidden)); });
+  sheet.addEventListener("click", (e) => { if (e.target === sheet || e.target.closest("a")) { sheet.hidden = true; more.setAttribute("aria-expanded", "false"); } });
+})();
+</script>
 <script>
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

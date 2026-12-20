@@ -46,6 +46,8 @@ export const UNIQUE: { [T in TableName]?: (keyof TableMap[T] & string)[][] } = {
   webhook_deliveries: [["provider", "deliveryId"]],
   suppressions: [["workspaceId", "identityKey"]],
   fixture_posts: [["accountId", "idempotencyKey"]],
+  plans: [["workspaceId", "key"]],
+  subscriptions: [["workspaceId", "checkoutSessionId"]],
 };
 
 /** Columns that get a plain (non-unique) index in SQL for common filters. */
@@ -66,7 +68,7 @@ export const TABLES: TableName[] = [
   "workspaces", "users", "user_roles", "brands", "connected_accounts", "campaigns", "research_sources", "briefs",
   "content_versions", "media_assets", "approvals", "publications", "conversations", "messages", "leads", "opportunities",
   "meetings", "attribution_touches", "metric_snapshots", "experiments", "agent_runs", "jobs", "job_attempts", "audit_events",
-  "webhook_deliveries", "suppressions", "fixture_posts", "calendar_busy",
+  "webhook_deliveries", "suppressions", "fixture_posts", "calendar_busy", "plans", "subscriptions",
 ];
 
 export function matches(row: Record<string, unknown>, where?: Record<string, unknown>): boolean {

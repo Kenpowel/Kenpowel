@@ -1,6 +1,8 @@
 import type { Store } from "./store.js";
 import type { Brand, ConnectedAccount, Role } from "./types.js";
 import { addMinutes, isoNow, slugify } from "./util.js";
+import { seedPlans } from "./billing.js";
+import { Repo, systemCtx } from "./context.js";
 
 export const SEED = {
   workspaceId: "ws_intelsity_demo",
@@ -84,6 +86,7 @@ export function seed(store: Store, opts: { webhookBase?: string } = {}): boolean
     });
   });
   void opts;
+  upgradeSeed(store);
   return true;
 }
 
@@ -118,6 +121,7 @@ function SEED_ACCOUNTS(): SeedAccount[] {
 /** Add accounts introduced after a workspace was first seeded (safe to run on every start). */
 export function upgradeSeed(store: Store): number {
   if (!store.get("workspaces", SEED.workspaceId)) return 0;
+  seedPlans(new Repo(store, systemCtx(SEED.workspaceId, "seed")));
   let n = 0;
   const now = isoNow();
   for (const a of SEED_ACCOUNTS()) {

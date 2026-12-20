@@ -364,10 +364,21 @@ export class FixtureCalendar implements CalendarPort {
 }
 
 export class FixtureBilling implements BillingPort {
-  readonly name = "fixture-billing";
+  readonly name = "fixture-billing (simulated Stripe)";
+  async mode() {
+    return "fixture" as const;
+  }
   async createPaymentLink(input: { amountMinor: number; currency: string; idempotencyKey: string }) {
     const id = `fx_pl_${sha256Hex(input.idempotencyKey).slice(0, 10)}`;
     return { id, url: `https://pay.example-intelsity.test/${id}?amount=${input.amountMinor}&currency=${input.currency}` };
+  }
+  async syncPlan(input: Parameters<BillingPort["syncPlan"]>[0]) {
+    const h = sha256Hex(`${input.plan.key}:${input.plan.priceMinor}:${input.plan.currency}:${input.plan.interval}`).slice(0, 10);
+    return { productId: `fx_prod_${input.plan.key}`, priceId: `fx_price_${h}`, paymentLinkId: `fx_plink_${h}`, paymentLinkUrl: `#checkout-sim/plink_${input.plan.key}`, mode: "fixture" as const };
+  }
+  async createCheckout(input: Parameters<BillingPort["createCheckout"]>[0]) {
+    const id = `cs_fixture_${sha256Hex(input.idempotencyKey).slice(0, 16)}`;
+    return { id, url: `#checkout-sim/${id}`, mode: "fixture" as const };
   }
 }
 

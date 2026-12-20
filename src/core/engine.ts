@@ -18,8 +18,10 @@ import { capabilityFor, ALL_PLATFORMS } from "./providers/capabilities.js";
 import { cancelJob, claimNext, completeJob, deferJob, enqueue, failJob, replayJob } from "./queue.js";
 import { CreateCampaignInput, parseOrThrow } from "./schemas.js";
 import { DEMO_ACCOUNT_IDS, SEED } from "./seed.js";
-import type { AgentKey, Brand, Campaign, ConnectedAccount, Job, JobQueue } from "./types.js";
+import type { AgentKey, Brand, Campaign, ConnectedAccount, Job, JobQueue, PlanFields } from "./types.js";
 import { RULES, formatPost } from "./formatting.js";
+import { handleBillingEvent, listPlans, listSubscriptions, publicPlans, publishPlans, resetPlans, savePlanDraft, startCheckout } from "./billing.js";
+import type { BillingEvent } from "./billing.js";
 import { AGENTS } from "./types.js";
 import { isoNow, slugify, uid } from "./util.js";
 
@@ -35,6 +37,7 @@ export const AGENT_INFO: Record<AgentKey, { name: string; color: string; skills:
 
 export interface EngineOptions {
   allowLive?: boolean;
+  publicWorkspaceId?: string;
 }
 
 export class Engine {
@@ -502,6 +505,64 @@ export class Engine {
       repo.audit("account.updated", "connected_account", a.id, patch as Record<string, unknown>);
       return publicAccount(repo.update("connected_accounts", a.id, upd));
     });
+  }
+
+  // ------------------------------------------------------------ billing
+  get publicWorkspaceId() {
+    return this.opts.publicWorkspaceId ?? SEED.workspaceId;
+  }
+
+  async billingOverview(ctx: Ctx) {
+    requirePerm(ctx, "read");
+    return { plans: listPlans(this.deps, ctx), provider: this.deps.ports.billing.name, mode: await this.deps.ports.billing.mode().catch(() => "error" as const), subscriptions: listSubscriptions(this.deps, ctx) };
+  }
+
+  savePlanDraft(ctx: Ctx, key: string, patch: Partial<PlanFields>) {
+    return savePlanDraft(this.deps, ctx, key, patch);
+  }
+
+  publishPlans(ctx: Ctx, successUrl: string) {
+    return publishPlans(this.deps, ctx, successUrl);
+  }
+
+  resetPlans(ctx: Ctx) {
+    return resetPlans(this.deps, ctx);
+  }
+
+  publicPlans() {
+    return publicPlans(this.deps, this.publicWorkspaceId);
+  }
+
+  startCheckout(input: { planKey: string; email?: string | null; successUrl: string; cancelUrl: string; source: string }) {
+    return startCheckout(this.deps, this.publicWorkspaceId, input);
+  }
+
+  handleBillingEvent(ev: BillingEvent) {
+    return handleBillingEvent(this.deps, this.publicWorkspaceId, ev);
+  }
+
+  /** Demo only: complete a simulated checkout as if Stripe had sent checkout.session.completed. */
+  async simulateCheckout(sessionId: string, email: string) {
+    if ((await this.deps.ports.billing.mode()) !== "fixture") throw new AppError("forbidden", "Simulated checkout is only available with the simulated Stripe");
+    const repo = new Repo(this.store, systemCtx(this.publicWorkspaceId, "billing"));
+    let sub = repo.one("subscriptions", { checkoutSessionId: sessionId });
+    const planKey = sessionId.startsWith("plink_") ? sessionId.slice(6) : sub?.planKey;
+    const plan = planKey ? repo.one("plans", { key: planKey }) : null;
+    if (!plan) throw new AppError("not_found", "Unknown checkout session");
+    const id = sessionId.startsWith("plink_") ? `cs_fixture_link_${Date.now().toString(36)}` : sessionId;
+    const r = this.handleBillingEvent({
+      id: `evt_fixture_${id}`, type: "checkout.session.completed", livemode: false,
+      object: { id, customer: `cus_fixture_${email.replace(/\W/g, "").slice(0, 12)}`, subscription: `sub_fixture_${id.slice(-10)}`, customer_details: { email, name: null }, amount_total: plan.priceMinor, currency: plan.currency.toLowerCase(), metadata: { pulse7_plan: plan.key }, payment_link: sessionId.startsWith("plink_") ? plan.stripe.paymentLinkId : null },
+    });
+    sub = repo.one("subscriptions", { checkoutSessionId: id });
+    return { ...r, subscription: sub };
+  }
+
+  checkoutStatus(sessionId: string) {
+    const repo = new Repo(this.store, systemCtx(this.publicWorkspaceId, "billing"));
+    const s = repo.one("subscriptions", { checkoutSessionId: sessionId });
+    if (!s) throw new AppError("not_found", "Unknown checkout session");
+    return { status: s.status, planName: s.planName, amountMinor: s.amountMinor, currency: s.currency, mode: s.mode };
   }
 
   // ------------------------------------------------------------ settings

@@ -268,3 +268,31 @@ h1 { font-weight: 800; letter-spacing: -0.03em; }
 .kit { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .kit .thumb { width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #0f1220; display: block; object-fit: cover; }
 .ratio-916 { aspect-ratio: 9 / 16; max-height: 300px; width: auto !important; margin: 0 auto; }
+
+/* ---------- owner standards: help notes, 3D tiles, phone tab bar ---------- */
+.helpnote { display: grid; gap: 4px; padding: 12px 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 8%, var(--glass)); font-size: 13.5px; color: var(--fg-2); }
+.helpnote b { color: var(--fg); }
+.tile { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: var(--tile, linear-gradient(145deg, #8fb1ff, #4a5cff)); position: relative; box-shadow: 0 6px 14px -6px rgba(0,0,0,0.7), inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.45); transition: transform 0.18s, box-shadow 0.18s; flex: none; }
+.tile svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35)); }
+.navbtn { width: 50px; height: 46px; }
+.navbtn[aria-current="page"] { background: transparent; color: inherit; }
+.navbtn[aria-current="page"] .tile, .tab[aria-current="page"] .tile { transform: translateY(-3px) scale(1.08); box-shadow: 0 12px 24px -8px rgba(0,0,0,0.8), 0 0 22px color-mix(in srgb, #ffb547 55%, transparent), inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.5); }
+.navbtn:hover { background: transparent; }
+.navbtn:hover .tile { transform: translateY(-2px); }
+.tabbar { display: none; }
+.moresheet-back { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 60; display: flex; align-items: flex-end; }
+.moresheet { width: 100%; max-height: 78vh; overflow-y: auto; background: var(--glass-solid); border-top-left-radius: 24px; border-top-right-radius: 24px; border: 1px solid var(--line-strong); padding: 10px max(16px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.moresheet .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line-strong); margin: 4px auto 14px; }
+.moregrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--fg-2); text-decoration: none; background: none; border: 0; padding: 4px 2px; position: relative; cursor: pointer; text-align: center; }
+.tab[aria-current="page"] { color: var(--fg); }
+.tab .badge { position: absolute; top: 0; right: 14%; min-width: 16px; height: 16px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 10px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
+.task { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); flex-wrap: wrap; }
+.task.done { opacity: 0.55; }
+.task.done span { text-decoration: line-through; }
+.plan-hot { border-color: color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), var(--shadow); }
+@media (max-width: 760px) {
+  .rail { display: none; }
+  .tabbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--line); }
+  .main { padding-bottom: 110px; }
+}

@@ -34,4 +34,9 @@ export const config = {
   devLogin: env.PULSE7_DEV_LOGIN !== "0",
   workerQueues: env.PULSE7_QUEUES ? env.PULSE7_QUEUES.split(",") : null,
   embeddedWorker: env.PULSE7_EMBEDDED_WORKER === "1",
+  // Stripe: STRIPE_SECRET_KEY, or STRIPE_VIA_PROXY=1 where a network proxy injects the key.
+  stripeSecretKey: env.STRIPE_SECRET_KEY || (env.STRIPE_VIA_PROXY === "1" ? "sk_test_injected_by_proxy" : ""),
+  stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || null,
+  // Origins allowed to call the public pricing/checkout API (the intelsity.com products page).
+  publicOrigins: (env.PULSE7_PUBLIC_ORIGINS ?? "https://intelsity.com,https://www.intelsity.com,http://localhost:3456").split(",").map((s) => s.trim()).filter(Boolean),
 };

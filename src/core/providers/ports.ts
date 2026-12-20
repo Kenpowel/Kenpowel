@@ -2,7 +2,7 @@
 // implementations (Anthropic, FFmpeg, Instagram, YouTube, local storage) live
 // in src/server so they never ship to the browser demo.
 import type {
-  Brand, Campaign, Capabilities, ConnectedAccount, ContentVersion, Experiment, Lang, MetricSnapshot, Platform, Publication, ScriptScene,
+  Plan, Brand, Campaign, Capabilities, ConnectedAccount, ContentVersion, Experiment, Lang, MetricSnapshot, Platform, Publication, ScriptScene,
 } from "../types.js";
 
 export interface SourceItem {
@@ -132,9 +132,22 @@ export interface CalendarPort {
   createEvent(input: { ownerUserId: string; start: string; end: string; title: string; idempotencyKey: string }): Promise<{ eventId: string }>;
 }
 
+export interface PlanSyncResult {
+  productId: string;
+  priceId: string;
+  paymentLinkId: string;
+  paymentLinkUrl: string;
+  mode: "fixture" | "test" | "live";
+}
+
 export interface BillingPort {
   readonly name: string;
   createPaymentLink(input: { amountMinor: number; currency: string; description: string; idempotencyKey: string }): Promise<{ url: string; id: string }>;
+  /** fixture until a real provider answers; test/live from the provider account. */
+  mode(): Promise<"fixture" | "test" | "live">;
+  /** Create or update the product, price and payment link for a published plan. Prices are immutable at Stripe: a new amount makes a new price. */
+  syncPlan(input: { plan: Plan; workspaceId: string; successUrl: string }): Promise<PlanSyncResult>;
+  createCheckout(input: { plan: Plan; email: string | null; successUrl: string; cancelUrl: string; metadata: Record<string, string>; idempotencyKey: string }): Promise<{ id: string; url: string; mode: "fixture" | "test" | "live" }>;
 }
 
 export interface CrmPort {

@@ -13,35 +13,23 @@ import { NeuronField } from "./live.js";
 import { CrmPage, InboxPage } from "./pages/inbox.js";
 import { OverviewPage } from "./pages/overview.js";
 import { ApprovalsPage, StudioPage } from "./pages/studio.js";
-import { Icon, Modal, ToastProvider, useAction, useApi, type IconName } from "./ui.js";
+import { Icon, Modal, ToastProvider, useAction, useApi } from "./ui.js";
+import { NAV } from "./nav.js";
+import { HELP } from "./help.js";
+import { CheckoutSimPage, PlansPage } from "./pages/plans.js";
+import { ChecklistPage, ScreensPage } from "./pages/checklist.js";
 import type { Me, OverviewData } from "./types.js";
 
 declare global {
   interface Window { PULSE7_STATIC?: boolean }
 }
 
-const NAV: { id: string; label: string; icon: IconName }[] = [
-  { id: "overview", label: "Overview", icon: "home" },
-  { id: "campaigns", label: "Campaigns", icon: "megaphone" },
-  { id: "research", label: "Research", icon: "search" },
-  { id: "studio", label: "Studio", icon: "film" },
-  { id: "calendar", label: "Calendar", icon: "calendar" },
-  { id: "approvals", label: "Approval Inbox", icon: "check" },
-  { id: "inbox", label: "Social Inbox", icon: "inbox" },
-  { id: "analytics", label: "Analytics", icon: "chart" },
-  { id: "crm", label: "CRM", icon: "users" },
-  { id: "integrations", label: "Integrations", icon: "plug" },
-  { id: "jobs", label: "Operations", icon: "queue" },
-  { id: "customer", label: "Customer view", icon: "phone" },
-  { id: "assets", label: "Publishing kit", icon: "rocket" },
-  { id: "demo", label: "Demo", icon: "play" },
-  { id: "settings", label: "Your settings", icon: "gear" },
-];
+
 
 function useHash() {
-  const [hash, setHash] = useState(() => location.hash.slice(1) || "overview");
+  const [hash, setHash] = useState(() => location.hash.slice(1) || "checklist");
   useEffect(() => {
-    const f = () => setHash(location.hash.slice(1) || "overview");
+    const f = () => setHash(location.hash.slice(1) || "checklist");
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);
@@ -165,6 +153,7 @@ function Shell() {
   const route = useHash();
   const [page, a1, a2] = route;
   const theme = useTheme();
+  const [moreOpen, setMoreOpen] = useState(false);
   const me = useApi<Me>("/api/me", undefined, 0);
   const ov = useApi<OverviewData>(me.data ? "/api/overview" : null, undefined, 4000);
   const [authed, setAuthed] = useState(true);
@@ -195,10 +184,16 @@ function Shell() {
       case "customer": return <CustomerPage />;
       case "assets": return <AssetsPage campaignId={a1} />;
       case "settings": return <SettingsPage />;
-      default: return <OverviewPage me={me.data} />;
+      case "plans": return <PlansPage />;
+      case "checkout-sim": return <CheckoutSimPage sessionId={a1 ?? ""} />;
+      case "screens": return <ScreensPage nav={NAV} />;
+      case "overview": return <OverviewPage me={me.data} />;
+      default: return <ChecklistPage />;
     }
   })();
-  const current = page === "workflow" ? "campaigns" : page || "overview";
+  const current = page === "workflow" ? "campaigns" : page || "checklist";
+  const help = HELP[page || "checklist"] ?? HELP.checklist;
+  const mainItems = NAV.filter((n) => n.mobileMain);
   return (
     <div className="shell">
       <NeuronField />
@@ -207,13 +202,41 @@ function Shell() {
         <div className="rail-inner">
           {NAV.map((n) => (
             <a key={n.id} className="navbtn" href={`#${n.id}`} aria-current={current === n.id ? "page" : undefined} aria-label={n.label}>
-              <Icon name={n.icon} />
+              <span className="tile" style={{ ["--tile" as string]: n.tile }}><Icon name={n.icon} size={18} /></span>
               <span className="tip">{n.label}</span>
               {badge(n.id) > 0 && <span className="badge">{badge(n.id)}</span>}
             </a>
           ))}
         </div>
       </nav>
+      <nav className="tabbar" aria-label="Main (phone)">
+        {mainItems.map((n) => (
+          <a key={n.id} href={`#${n.id}`} className="tab" aria-current={current === n.id ? "page" : undefined}>
+            <span className="tile" style={{ ["--tile" as string]: n.tile }}><Icon name={n.icon} size={18} /></span>
+            <span>{n.label}</span>
+            {badge(n.id) > 0 && <span className="badge">{badge(n.id)}</span>}
+          </a>
+        ))}
+        <button className="tab" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>
+          <span className="tile" style={{ ["--tile" as string]: "linear-gradient(145deg,#f6f2ea,#a8a3b5)" }}><Icon name="queue" size={18} /></span>
+          <span>More</span>
+        </button>
+      </nav>
+      {moreOpen && (
+        <div className="moresheet-back" onClick={() => setMoreOpen(false)}>
+          <div className="moresheet" role="dialog" aria-label="All sections" onClick={(e) => e.stopPropagation()}>
+            <div className="grab" aria-hidden="true" />
+            <div className="moregrid">
+              {NAV.map((n) => (
+                <a key={n.id} href={`#${n.id}`} className="tab" aria-current={current === n.id ? "page" : undefined} onClick={() => setMoreOpen(false)}>
+                  <span className="tile" style={{ ["--tile" as string]: n.tile }}><Icon name={n.icon} size={20} /></span>
+                  <span>{n.label}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       <main className="main">
         <header className="topbar">
           <div className="title">
@@ -231,6 +254,10 @@ function Shell() {
             </div>
           )}
         </header>
+        <section className="helpnote" aria-label="About this screen">
+          <div><b>What this screen does:</b> {help.what}</div>
+          <div><b>What to do here:</b> {help.todo}</div>
+        </section>
         {view}
       </main>
     </div>

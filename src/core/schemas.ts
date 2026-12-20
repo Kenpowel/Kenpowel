@@ -111,3 +111,25 @@ export const SimulateInboundInput = z.object({
   text: z.string().min(1).max(1000),
   deliveryId: z.string().max(120).optional(),
 });
+
+export const PlanDraftInput = z.object({
+  name: z.string().min(2).max(40).optional(),
+  tagline: z.string().max(120).optional(),
+  priceMinor: z.number().int().min(0).max(100_000_000).optional(),
+  currency: z.string().length(3).transform((c) => c.toUpperCase()).optional(),
+  interval: z.enum(["month", "year"]).optional(),
+  features: z.array(z.string().min(1).max(120)).max(12).optional(),
+  highlighted: z.boolean().optional(),
+  contactOnly: z.boolean().optional(),
+  active: z.boolean().optional(),
+  ctaLabel: z.string().min(2).max(40).optional(),
+});
+export const CheckoutInput = z.object({
+  planKey: z.string().min(2).max(40),
+  email: z.string().email().nullable().optional(),
+  successUrl: z.string().url().max(500),
+  cancelUrl: z.string().url().max(500),
+  source: z.string().max(40).default("website"),
+});
+export const PublishPlansInput = z.object({ successUrl: z.string().url().max(500) });
+export const SimulateCheckoutInput = z.object({ email: z.string().email() });

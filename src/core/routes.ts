@@ -5,7 +5,7 @@ import type { Engine } from "./engine.js";
 import { AppError } from "./errors.js";
 import {
   AccountUpdateInput, AixoInput, BookInput, CampaignUpdateInput, DecideApprovalInput, DemoInput, EditContentInput, ExperimentDecisionInput,
-  LeadUpdateInput, ReplyDecisionInput, RerunStageInput, SimulateInboundInput, parseOrThrow, WorkspaceUpdateInput, BrandUpdateInput,
+  LeadUpdateInput, ReplyDecisionInput, RerunStageInput, SimulateInboundInput, parseOrThrow, WorkspaceUpdateInput, BrandUpdateInput, PlanDraftInput, CheckoutInput, PublishPlansInput, SimulateCheckoutInput,
 } from "./schemas.js";
 
 export interface RouteRequest {
@@ -64,6 +64,14 @@ export const ROUTES: Route[] = [
   { method: "PATCH", path: "/api/workspace", summary: "Update workspace defaults (owner)", body: "WorkspaceUpdateInput", handler: (e, r) => e.updateWorkspace(r.ctx, parseOrThrow(WorkspaceUpdateInput, r.body, "Workspace update")) },
   { method: "PATCH", path: "/api/brands/:id", summary: "Update brand voice, claims, banned phrases, reply topics, spend cap", body: "BrandUpdateInput", handler: (e, r) => e.updateBrand(r.ctx, r.params.id, parseOrThrow(BrandUpdateInput, r.body, "Brand update")) },
   { method: "GET", path: "/api/campaigns/:id/kit", summary: "Ready-to-publish asset kit per platform with Spokecast script", handler: (e, r) => e.assetKit(r.ctx, r.params.id) },
+  { method: "GET", path: "/api/billing", summary: "Plans, Stripe connection and subscriptions (admin)", handler: (e, r) => e.billingOverview(r.ctx) },
+  { method: "PATCH", path: "/api/billing/plans/:key", summary: "Save a plan draft (owner); not live until published", body: "PlanDraftInput", handler: (e, r) => e.savePlanDraft(r.ctx, r.params.key, parseOrThrow(PlanDraftInput, r.body, "Plan")) },
+  { method: "POST", path: "/api/billing/publish", summary: "Save and publish pricing: sync to Stripe and update the website (owner)", body: "PublishPlansInput", handler: (e, r) => e.publishPlans(r.ctx, parseOrThrow(PublishPlansInput, r.body, "Publish").successUrl) },
+  { method: "POST", path: "/api/billing/reset", summary: "Reset plans to defaults as a draft (owner)", handler: (e, r) => e.resetPlans(r.ctx) },
+  { method: "GET", path: "/api/public/plans", summary: "Published plans for the website (no sign-in)", handler: (e) => e.publicPlans() },
+  { method: "POST", path: "/api/public/checkout", summary: "Start a Stripe Checkout for a plan (no sign-in)", body: "CheckoutInput", handler: (e, r) => e.startCheckout(parseOrThrow(CheckoutInput, r.body, "Checkout")) },
+  { method: "GET", path: "/api/public/checkout/:id", summary: "Checkout result for the thank-you page (no sign-in)", handler: (e, r) => e.checkoutStatus(r.params.id) },
+  { method: "POST", path: "/api/public/checkout/:id/simulate", summary: "Demo only: complete a simulated checkout", body: "SimulateCheckoutInput", handler: (e, r) => e.simulateCheckout(r.params.id, parseOrThrow(SimulateCheckoutInput, r.body, "Simulated payment").email) },
   { method: "GET", path: "/api/audit", summary: "Audit log", handler: (e, r) => e.audit(r.ctx, { campaignId: q(r, "campaignId"), page: page(r) }) },
   { method: "GET", path: "/api/demo", summary: "Guided demo status", handler: (e, r) => e.demoStatus(r.ctx) },
   { method: "POST", path: "/api/demo/run", summary: "Run the end-to-end demo", body: "DemoInput", handler: (e, r) => e.runDemo(r.ctx, parseOrThrow(DemoInput, r.body ?? {}, "Demo")) },

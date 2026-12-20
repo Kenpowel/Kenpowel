@@ -7,6 +7,7 @@ export const LINKS = {
   website: "https://claude.ai/artifact/5hqCsaPjifyUmRerwLC4mw",
   product: "https://claude.ai/artifact/4aeZtjij9S3p5PhC6zsD2t",
   local: "http://localhost:3456",
+  products: "https://intelsity.com/products/pulse7",
 };
 
 function Copy({ value }: { value: string }) {

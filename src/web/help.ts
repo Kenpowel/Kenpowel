@@ -1,0 +1,23 @@
+// Plain-English help shown at the top of every screen: what it does, what to do.
+export const HELP: Record<string, { what: string; todo: string }> = {
+  checklist: { what: "Your to-do list for today, this week and this month.", todo: "Work down the list. Each button opens the screen where you do that task." },
+  overview: { what: "A live picture of the seven agents, your numbers and recent activity.", todo: "Check the red Failed actions box and the review queue. Open a campaign to see its details." },
+  campaigns: { what: "Every social media campaign, from first idea to booked meetings.", todo: "Press New campaign to start one, or open a campaign to follow its progress." },
+  workflow: { what: "One campaign, stage by stage, with everything each agent made.", todo: "Click a stage to see its work. Use Pause or Regenerate if something needs changing." },
+  research: { what: "The research briefs the agents wrote, with their sources.", todo: "Read the summary. Open a brief to check where each idea came from." },
+  studio: { what: "Edit the hook, script and captions before anything is posted.", todo: "Change the words, then press Save new version. It will need approval again." },
+  calendar: { what: "When each post is scheduled or went live, platform by platform.", todo: "Check this week looks right. Click a post to open its campaign." },
+  approvals: { what: "Posts waiting for your OK before they go public.", todo: "Watch the video, read the caption, then press Approve and schedule or Reject." },
+  inbox: { what: "Comments and messages from your followers, sorted by what they want.", todo: "Approve or edit the drafted replies. Answer anything marked for a person." },
+  analytics: { what: "How your posts performed and what to try next.", todo: "Look at what worked. Accept a suggested test to use it in the next campaign." },
+  crm: { what: "People who showed buying interest, their meetings and deals.", todo: "Open a lead to book a meeting, record consent or request a payment link." },
+  integrations: { what: "Your connected social accounts and what each platform allows.", todo: "Pause an account if needed. Accounts stay in safe dry-run mode until you go live." },
+  jobs: { what: "Behind-the-scenes tasks the agents run, including any that failed.", todo: "Press Replay on anything that failed. Most fix themselves with an automatic retry." },
+  customer: { what: "What your customers see: a follower on their phone and the client results page.", todo: "Send a comment as a customer and watch the reply and booking arrive." },
+  assets: { what: "Ready-to-post captions, titles and videos for each platform.", todo: "Copy the caption for the platform you want and post it, or let the agents publish." },
+  demo: { what: "A one-click run of a full campaign on demo accounts.", todo: "Press Run demo and watch all eleven steps complete. Nothing is posted for real." },
+  plans: { what: "The plans and prices shown on your website, and who has paid through Stripe.", todo: "Edit a plan, press Save draft, then Save and publish to update Stripe and the website." },
+  screens: { what: "A list of every screen in this console and what it is for.", todo: "Press Open on any screen to go straight there." },
+  settings: { what: "Your links, sign-in, workspace defaults, brand rules and connected services.", todo: "Copy the links you need. Owners can change defaults; save brand rules after editing." },
+  "checkout-sim": { what: "A practice Stripe checkout used in the demo. No money moves.", todo: "Enter any email and press Pay to see what a customer sees after buying." },
+};

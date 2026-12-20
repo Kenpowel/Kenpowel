@@ -459,7 +459,46 @@ export interface CalendarBusy extends Base {
   label: string;
 }
 
+export interface PlanFields {
+  name: string;
+  tagline: string;
+  priceMinor: number;
+  currency: string;
+  interval: "month" | "year";
+  features: string[];
+  highlighted: boolean;
+  contactOnly: boolean;
+  active: boolean;
+  ctaLabel: string;
+}
+
+export interface Plan extends Base, PlanFields {
+  key: string;
+  sort: number;
+  draft: PlanFields | null; // unpublished edits; the website only ever shows published fields
+  publishedAt: string | null;
+  stripe: { productId: string | null; priceId: string | null; paymentLinkId: string | null; paymentLinkUrl: string | null; mode: "fixture" | "test" | "live" | null; syncedAt: string | null; error: string | null };
+}
+
+export interface Subscription extends Base {
+  planKey: string;
+  planName: string;
+  email: string | null;
+  customerName: string | null;
+  stripeCustomerId: string | null;
+  stripeSubscriptionId: string | null;
+  checkoutSessionId: string;
+  status: "checkout_started" | "active" | "trialing" | "past_due" | "canceled" | "incomplete";
+  amountMinor: number;
+  currency: string;
+  mode: "fixture" | "test" | "live";
+  currentPeriodEnd: string | null;
+  source: string;
+}
+
 export interface TableMap {
+  plans: Plan;
+  subscriptions: Subscription;
   workspaces: Workspace;
   users: User;
   user_roles: UserRole;

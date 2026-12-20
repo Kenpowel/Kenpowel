@@ -23,7 +23,27 @@
 
 Inside the product: **Customer view** (a follower on a phone, driven by the real engine, plus the client results portal), **Publishing kit** (exact caption, title, hashtags and media per platform, with the Spokecast voiceover script) and **Your settings** (links, roles, workspace defaults, brand rules, accounts, services).
 
-## Launch kit (social assets)
+## Selling Pulse7: Stripe and intelsity.com/products
+
+**Plans & Pricing** (admin, owner only) holds the plans shown on the website. Edit a plan, press **Save draft**, then **Save and publish**: Pulse7 creates or updates the Stripe product, price (a new price when the amount changes) and payment link, and the website shows the new prices. **Reset to defaults** loads the original plans as a draft. Every change is in the audit log. Purchases appear under *Customers who bought*, with monthly recurring revenue per currency.
+
+How buying works:
+1. A visitor presses a plan button on the website.
+2. With a Pulse7 server (`PULSE7_SITE_API` set), the page calls `POST /api/public/checkout` and the visitor pays on Stripe Checkout. Without a server, the button opens that plan's Stripe payment link, baked into the page at build time.
+3. Stripe sends `checkout.session.completed` to `/webhooks/stripe`. The signature is checked and each event is applied once. The subscription shows as active in the admin.
+4. The visitor returns to `/products?checkout=success` and sees a thank-you note.
+
+Server settings: `STRIPE_SECRET_KEY` (start with `sk_test_…`), `STRIPE_WEBHOOK_SECRET` (from the Stripe webhook you add for the four events listed in the admin), `PULSE7_PUBLIC_ORIGINS` (defaults to intelsity.com and www.intelsity.com). Without a key, a simulated Stripe runs so the demo still works end to end.
+
+### Putting it on intelsity.com/products
+
+```bash
+npm run build:site -- --api https://YOUR-PULSE7-SERVER   # or leave out --api for a static page using payment links
+```
+
+This writes `dist/site/products/index.html` and `dist/site/products/media/` (intro reel). Upload the `products` folder to the intelsity.com web root so it is served at `https://intelsity.com/products`. Run it after each **Save and publish** if you use the static, payment-link mode, so the page carries the newest links. The page carries its own head and styles, so it can sit beside an existing site.
+
+
 
 `node marketing/render/render.mjs` renders the Pulse7 promo with a synthesized Spokecast voiceover and soft music bed in four sizes: 9:16 (TikTok, Reels, Shorts), 1:1 (LinkedIn, X, feed), 2:3 (Pinterest), 16:9 (YouTube, LinkedIn). Output goes to `marketing/kit/`: MP4s, thumbnails, GIF previews, SRT subtitles, voiceover WAV, per-platform captions and `PUBLISH-KIT.md`. Video files are git-ignored; re-render them any time (about 4 minutes). The voice is flite, a free synthetic voice: swap in a brand voice before a paid launch.
 
